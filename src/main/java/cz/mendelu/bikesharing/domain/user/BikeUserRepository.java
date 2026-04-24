@@ -1,4 +1,4 @@
 package cz.mendelu.bikesharing.domain.user;
 
-public class UserRepository {
+public class BikeUserRepository {
 }

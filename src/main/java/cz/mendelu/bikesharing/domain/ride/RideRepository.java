@@ -1,4 +1,6 @@
-package cz.mendelu.bikesharing.domain.trip;
+package cz.mendelu.bikesharing.domain.ride;
 
-public interface TripRepository {
+import org.springframework.data.repository.CrudRepository;
+
+public interface RideRepository extends CrudRepository<Ride, Long> {
 }

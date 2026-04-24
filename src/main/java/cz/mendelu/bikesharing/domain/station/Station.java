@@ -20,9 +20,14 @@ public class Station {
     private Long id;
 
     @NotEmpty
-    private String name;
+    private Long stationId;
 
     @NotEmpty
-    private Long stationId;
+    private String name;
+
+    private double latitude;
+    private double longitude;
+
+
 
 }

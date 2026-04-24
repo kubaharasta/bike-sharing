@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: bike_sharing
+    environment:
+      POSTGRES_DB: bike_sharing
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:18.0.2
+    container_name: keycloak
+    environment:
+      KEYCLOAK_USER: admin
+      KEYCLOAK_PASSWORD: 123
+    ports:
+      - "8091:8080"
+
+volumes:
+  postgres_data:
