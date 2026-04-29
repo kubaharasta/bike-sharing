@@ -1,12 +1,16 @@
 package cz.mendelu.bikesharing.domain.ride;
 
 import cz.mendelu.bikesharing.domain.station.Station;
+import cz.mendelu.bikesharing.enums.BikeType;
+import cz.mendelu.bikesharing.enums.UserType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.Date;
 
 @Entity
 @Data
@@ -20,6 +24,29 @@ public class Ride {
 
     @NotNull
     @NotEmpty
-    private String rideId;
+    private String externalRideId;
+
+    @NotNull
+    private BikeType bikeType;
+
+    @NotNull
+    private Date startedAt;
+
+    @NotNull
+    private Date endedAt;
+
+    @ManyToOne
+    private Station startStation;
+
+    @ManyToOne
+    private Station endStation;
+
+    private double startLat;
+    private double startLng;
+    private double endLat;
+    private double endLng;
+
+    @NotNull
+    private UserType userType;
 
 }

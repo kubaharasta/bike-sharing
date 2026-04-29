@@ -27,8 +27,8 @@ public class RideController {
         );
     }
 
-    @GetMapping(value = "", produces = "application/json")
-    public ObjectResponse<RideResponse> getRideById(Long id) {
+    @GetMapping(value = "/{id}", produces = "application/json")
+    public ObjectResponse<RideResponse> getRideById(@PathVariable Long id) {
         Ride ride = rideService.getRide(id);
         if (ride == null) {
             throw new NotFoundException();

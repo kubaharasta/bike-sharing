@@ -8,15 +8,17 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
         http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd
         http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd">
-    <changeSet id="1" author="Ivo">
+    <changeSet id="1" author="petrasatkova">
         <createTable tableName="station">
             <column name="id" type="bigint" autoIncrement="true">
                 <constraints primaryKey="true" nullable="false" />
             </column>
-            <column name="station_id" type="decimal(10,10)"/>
-            <column name="name" type="varchar"/>
-            <column name="latitude" type="decimal(10, 10)"/>
-            <column name="longitude" type="decimal(10, 10)"/>
+            <column name="external_station_id" type="varchar(255)"/>
+            <column name="name" type="varchar(255)"/>
         </createTable>
+
+        <addUniqueConstraint
+                tableName="station"
+                columnNames="external_station_id"/>
     </changeSet>
 </databaseChangeLog>

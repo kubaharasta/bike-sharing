@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+        xmlns:pro="http://www.liquibase.org/xml/ns/pro"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd
+        http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd">
+    <changeSet id="1" author="petrasatkova">
+        <createTable tableName="ride">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="external_ride_id" type="varchar(255)"/>
+            <column name="bike_type" type="varchar(255)"/>
+            <column name="started_at" type="timestamp"/>
+            <column name="ended_at" type="timestamp"/>
+            <column name="start_station_id" type="bigint"/>
+            <column name="end_station_id" type="bigint"/>
+            <column name="start_lat" type="double precision"/>
+            <column name="start_lng" type="double precision"/>
+            <column name="end_lat" type="double precision"/>
+            <column name="end_lng" type="double precision"/>
+            <column name="user_type" type="varchar(255)"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="ride" baseColumnNames="start_station_id"
+                                 constraintName="fk_start_station_id"
+                                 referencedTableName="station"
+                                 referencedColumnNames="id"/>
+
+        <addForeignKeyConstraint baseTableName="ride" baseColumnNames="end_station_id"
+                                 constraintName="fk_end_station_id"
+                                 referencedTableName="station"
+                                 referencedColumnNames="id"/>
+    </changeSet>
+</databaseChangeLog>

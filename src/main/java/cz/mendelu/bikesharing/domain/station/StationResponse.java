@@ -19,6 +19,6 @@ public class StationResponse {
     public StationResponse(Station station) {
         this.id = station.getId();
         this.name = station.getName();
-        this.stationId = station.getStationId();
+        this.stationId = station.getExternalStationId();
     }
 }

@@ -14,10 +14,10 @@ public class StationRequest {
     private String name;
 
     @NotNull
-    private Long stationId;
+    private Long externalStationId;
 
     public void toStation(Station station) {
         station.setName(name);
-        station.setStationId(stationId);
+        station.setExternalStationId(externalStationId);
     }
 }
