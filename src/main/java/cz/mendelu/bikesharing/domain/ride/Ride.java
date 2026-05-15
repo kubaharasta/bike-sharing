@@ -27,6 +27,7 @@ public class Ride {
     private String externalRideId;
 
     @NotNull
+    @Enumerated(EnumType.STRING)
     private BikeType bikeType;
 
     @NotNull
@@ -47,6 +48,7 @@ public class Ride {
     private double endLng;
 
     @NotNull
+    @Enumerated(EnumType.STRING)
     private UserType userType;
 
 }
