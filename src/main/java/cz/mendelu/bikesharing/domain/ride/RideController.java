@@ -1,5 +1,6 @@
 package cz.mendelu.bikesharing.domain.ride;
 
+import cz.mendelu.bikesharing.domain.station.StationService;
 import cz.mendelu.bikesharing.utils.exceptions.NotFoundException;
 import cz.mendelu.bikesharing.utils.response.ArrayResponse;
 import cz.mendelu.bikesharing.utils.response.ObjectResponse;
@@ -14,9 +15,11 @@ import org.springframework.web.bind.annotation.*;
 public class RideController {
 
     public RideService rideService;
+    public StationService stationService;
 
-    public RideController(RideService rideService) {
+    public RideController(RideService rideService, StationService stationService) {
         this.rideService = rideService;
+        this.stationService = stationService;
     }
 
     @GetMapping(value = "", produces = "application/json")
@@ -44,7 +47,7 @@ public class RideController {
     @Valid
     public ObjectResponse<RideResponse> createRide(@RequestBody @Valid RideRequest rideRequest) {
         Ride ride = new Ride();
-        rideRequest.toRide(ride);
+        rideRequest.toRide(ride, stationService);
         ride = rideService.createRide(ride);
         return ObjectResponse.of(ride, RideResponse::new);
     }
@@ -58,7 +61,7 @@ public class RideController {
             throw new NotFoundException();
         }
 
-        rideRequest.toRide(ride);
+        rideRequest.toRide(ride, stationService);
         ride = rideService.updateRide(id, ride);
         return ObjectResponse.of(ride, RideResponse::new);
     }

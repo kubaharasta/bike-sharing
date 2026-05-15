@@ -1,0 +1,56 @@
+### GET all rides
+GET http://localhost:8090/rides
+Accept: application/json
+
+###
+
+### POST create ride
+POST http://localhost:8090/rides
+Content-Type: application/json
+
+{
+  "externalRideId": "RIDE-001",
+  "bikeType": "CLASSIC_BIKE",
+  "startedAt": "2026-05-14T08:00:00.000Z",
+  "endedAt": "2026-05-14T08:30:00.000Z",
+  "userType": "MEMBER",
+  "startStationId": 1,
+  "endStationId": 2,
+  "startLat": 49.1951,
+  "startLng": 16.6068,
+  "endLat": 49.2000,
+  "endLng": 16.6100
+}
+
+###
+
+### GET ride by ID
+GET http://localhost:8090/rides/1
+Accept: application/json
+
+###
+
+### PUT update ride
+PUT http://localhost:8090/rides/1
+Content-Type: application/json
+
+{
+  "externalRideId": "RIDE-001-UPDATED",
+  "bikeType": "ELECTRIC_BIKE",
+  "startedAt": "2026-05-14T09:00:00.000Z",
+  "endedAt": "2026-05-14T09:45:00.000Z",
+  "userType": "CASUAL",
+  "startStationId": 1,
+  "endStationId": 2,
+  "startLat": 49.1951,
+  "startLng": 16.6068,
+  "endLat": 49.2000,
+  "endLng": 16.6100
+}
+
+###
+
+### DELETE ride
+DELETE http://localhost:8090/rides/1
+
+###

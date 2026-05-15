@@ -32,10 +32,8 @@ public class StationController {
     @Valid
     public ObjectResponse<StationResponse> getStationById(@PathVariable Long id) {
         Station station = stationService.
-                getStation(id);
-        if (station == null) {
-            throw new NotFoundException();
-        }
+                getStation(id)
+                .orElseThrow(NotFoundException::new);
         return ObjectResponse.of(
                 station,
                 StationResponse::new
@@ -58,10 +56,9 @@ public class StationController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Valid
     public ObjectResponse<StationResponse> updateStation(@PathVariable Long id, @RequestBody @Valid StationRequest stationRequest) {
-        Station station = stationService.getStation(id);
-        if (station == null) {
-            throw new NotFoundException();
-        }
+        Station station = stationService
+                .getStation(id)
+                .orElseThrow(NotFoundException::new);
 
         stationRequest.toStation(station);
 
@@ -73,10 +70,6 @@ public class StationController {
     @DeleteMapping(value = "/{id}", produces = "application/json")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteStation(@PathVariable Long id) {
-        Station station = stationService.getStation(id);
-        if (station == null) {
-            throw new NotFoundException();
-        }
 
         stationService.deleteStation(id);
     }

@@ -1,0 +1,38 @@
+### GET all stations
+GET http://localhost:8090/stations
+Accept: application/json
+
+###
+
+### POST create station
+POST http://localhost:8090/stations
+Content-Type: application/json
+
+{
+  "name": "Hlavní nádraží",
+  "externalStationId": 100
+}
+
+###
+
+### GET station by ID
+GET http://localhost:8090/stations/1
+Accept: application/json
+
+###
+
+### PUT update station
+PUT http://localhost:8090/stations/1
+Content-Type: application/json
+
+{
+  "name": "Hlavní nádraží updated",
+  "externalStationId": 100
+}
+
+###
+
+### DELETE station
+DELETE http://localhost:8090/stations/1
+
+###

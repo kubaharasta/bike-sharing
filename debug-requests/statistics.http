@@ -1,0 +1,5 @@
+### GET statistics
+GET http://localhost:8090/statistics
+Accept: application/json
+
+###
