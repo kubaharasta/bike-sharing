@@ -43,7 +43,7 @@ public class StationIntegrationTest {
                 .statusCode(200)
                 .body("items.size()", is(2))
                 .body("items.id", containsInAnyOrder(1, 2))
-                .body("items.stationId", containsInAnyOrder(100, 101))
+                .body("items.stationId", containsInAnyOrder("100", "101"))
                 .body("items.name", containsInAnyOrder("Hlavní nádraží", "Náměstí Svobody"));
     }
 
@@ -54,7 +54,7 @@ public class StationIntegrationTest {
         .then()
                 .statusCode(200)
                 .body("content.id", is(1))
-                .body("content.stationId", is(100))
+                .body("content.stationId", is("100"))
                 .body("content.name", is("Hlavní nádraží"));
     }
 
@@ -68,7 +68,7 @@ public class StationIntegrationTest {
 
     @Test
     public void testCreateStation() {
-        var newStation = new StationRequest("Zelný trh", 102L);
+        var newStation = new StationRequest("Zelný trh", "102");
 
         int id = given()
                 .contentType(ContentType.JSON)
@@ -86,12 +86,12 @@ public class StationIntegrationTest {
                 .statusCode(200)
                 .body("content.id", is(id))
                 .body("content.name", is("Zelný trh"))
-                .body("content.stationId", is(102));
+                .body("content.stationId", is("102"));
     }
 
     @Test
     public void testUpdateStation() {
-        var updatedStation = new StationRequest("Hlavní nádraží updated", 100L);
+        var updatedStation = new StationRequest("Hlavní nádraží updated", "100");
 
         given()
                 .contentType(ContentType.JSON)
@@ -110,7 +110,7 @@ public class StationIntegrationTest {
 
     @Test
     public void testUpdateStation_NotFound() {
-        var updatedStation = new StationRequest("Hlavní nádraží updated", 100L);
+        var updatedStation = new StationRequest("Hlavní nádraží updated", "100");
 
         given()
                 .contentType(ContentType.JSON)
