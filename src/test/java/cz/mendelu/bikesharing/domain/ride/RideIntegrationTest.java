@@ -45,10 +45,10 @@ public class RideIntegrationTest {
                 .get("/rides")
         .then()
                 .statusCode(200)
-                .body("items.size()", is(1))
-                .body("items.id", containsInAnyOrder(1))
-                .body("items.externalRideId", containsInAnyOrder("RIDE-001"))
-                .body("items.bikeType", containsInAnyOrder("CLASSIC_BIKE"));
+                .body("totalElements", is(1))
+                .body("content.id", containsInAnyOrder(1))
+                .body("content.externalRideId", containsInAnyOrder("RIDE-001"))
+                .body("content.bikeType", containsInAnyOrder("CLASSIC_BIKE"));
     }
 
     @Test
