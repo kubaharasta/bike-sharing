@@ -19,7 +19,12 @@ import java.util.Date;
 public class Ride {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @SequenceGenerator(
+            name = "ride_seq",
+            sequenceName = "ride_sequence",
+            allocationSize = 5000
+    )
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "ride_seq")
     private Long id;
 
     @NotNull

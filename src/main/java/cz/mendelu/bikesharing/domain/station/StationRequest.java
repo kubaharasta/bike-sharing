@@ -1,5 +1,6 @@
 package cz.mendelu.bikesharing.domain.station;
 
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,8 +14,8 @@ public class StationRequest {
     @NotNull
     private String name;
 
-    @NotNull
-    private Long externalStationId;
+    @NotEmpty
+    private String externalStationId;
 
     public void toStation(Station station) {
         station.setName(name);

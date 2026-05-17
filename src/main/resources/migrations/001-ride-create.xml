@@ -9,8 +9,10 @@
         http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd
         http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd">
     <changeSet id="1" author="petrasatkova">
+        <createSequence sequenceName="ride_sequence" startValue="1" incrementBy="5000"/>
+
         <createTable tableName="ride">
-            <column name="id" type="bigint" autoIncrement="true">
+            <column name="id" type="bigint">
                 <constraints primaryKey="true" nullable="false" />
             </column>
             <column name="external_ride_id" type="varchar(255)"/>
@@ -25,6 +27,8 @@
             <column name="end_lng" type="double precision"/>
             <column name="user_type" type="varchar(255)"/>
         </createTable>
+
+        <addDefaultValue tableName="ride" columnName="id" defaultValueComputed="nextval('ride_sequence')"/>
 
         <addForeignKeyConstraint baseTableName="ride" baseColumnNames="start_station_id"
                                  constraintName="fk_start_station_id"

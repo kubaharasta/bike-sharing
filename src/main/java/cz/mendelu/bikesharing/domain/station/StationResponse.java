@@ -13,12 +13,12 @@ public class StationResponse {
     @NotEmpty
     private String name;
 
-    @NotNull
-    private Long stationId;
+    @NotEmpty
+    private String externalStationId;
 
     public StationResponse(Station station) {
         this.id = station.getId();
         this.name = station.getName();
-        this.stationId = station.getExternalStationId();
+        this.externalStationId = station.getExternalStationId();
     }
 }

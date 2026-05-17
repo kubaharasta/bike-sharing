@@ -1,5 +1,6 @@
 package cz.mendelu.bikesharing.domain.ride;
 
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -37,5 +38,10 @@ public class RideService {
 
     public void deleteRide(Long id) {
         rideRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void saveMany(List<Ride> rides) {
+        rideRepository.saveAll(rides);
     }
 }
