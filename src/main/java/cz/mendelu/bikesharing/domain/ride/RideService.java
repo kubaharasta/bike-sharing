@@ -1,6 +1,8 @@
 package cz.mendelu.bikesharing.domain.ride;
 
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -15,10 +17,9 @@ public class RideService {
         this.rideRepository = rideRepository;
     }
 
-    public List<Ride> getAllRides() {
-        List<Ride> rides = new ArrayList<>();
-        rideRepository.findAll().forEach(rides::add);
-        return rides;
+    public Page<RideResponse> getAllRides(Pageable pageable) {
+        return rideRepository.findAll(pageable)
+                .map(this::convertToResponse);
     }
 
     public Ride getRide(Long id) {
@@ -43,5 +44,10 @@ public class RideService {
     @Transactional
     public void saveMany(List<Ride> rides) {
         rideRepository.saveAll(rides);
+    }
+
+
+    private RideResponse convertToResponse(Ride ride) {
+        return new RideResponse(ride);
     }
 }
