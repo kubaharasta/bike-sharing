@@ -6,11 +6,14 @@ import cz.mendelu.bikesharing.utils.response.ObjectResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import static cz.mendelu.bikesharing.config.OpenApiConfig.BEARER_AUTH;
 
 @RestController
 @RequestMapping("/stations")
@@ -68,7 +71,8 @@ public class StationController {
     @Valid
     @Operation(
             summary = "Create a station",
-            description = "Creates a new bike-sharing station and returns the created resource."
+            description = "Creates a new bike-sharing station and returns the created resource.",
+            security = @SecurityRequirement(name = BEARER_AUTH)
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Station created successfully"),
@@ -88,7 +92,8 @@ public class StationController {
     @Valid
     @Operation(
             summary = "Update a station",
-            description = "Updates an existing station by its ID and returns the updated resource."
+            description = "Updates an existing station by its ID and returns the updated resource.",
+            security = @SecurityRequirement(name = BEARER_AUTH)
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "202", description = "Station updated successfully"),
@@ -111,7 +116,8 @@ public class StationController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
             summary = "Delete a station",
-            description = "Deletes an existing station by its ID."
+            description = "Deletes an existing station by its ID.",
+            security = @SecurityRequirement(name = BEARER_AUTH)
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Station deleted successfully"),

@@ -4,6 +4,7 @@ import cz.mendelu.bikesharing.domain.station.StationService;
 import cz.mendelu.bikesharing.utils.exceptions.NotFoundException;
 import cz.mendelu.bikesharing.utils.response.ObjectResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,6 +17,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import static cz.mendelu.bikesharing.config.OpenApiConfig.BEARER_AUTH;
 
 @RestController
 @RequestMapping("/rides")
@@ -73,7 +76,8 @@ public class RideController {
     @Valid
     @Operation(
             summary = "Create a ride",
-            description = "Creates a new ride and returns the created resource."
+            description = "Creates a new ride and returns the created resource.",
+            security = @SecurityRequirement(name = BEARER_AUTH)
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Ride created successfully"),
@@ -91,7 +95,8 @@ public class RideController {
     @Valid
     @Operation(
             summary = "Update a ride",
-            description = "Updates an existing ride by its ID and returns the updated resource."
+            description = "Updates an existing ride by its ID and returns the updated resource.",
+            security = @SecurityRequirement(name = BEARER_AUTH)
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "202", description = "Ride updated successfully"),
@@ -113,7 +118,8 @@ public class RideController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
             summary = "Delete a ride",
-            description = "Deletes an existing ride by its ID."
+            description = "Deletes an existing ride by its ID.",
+            security = @SecurityRequirement(name = BEARER_AUTH)
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Ride deleted successfully"),
