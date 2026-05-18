@@ -2,11 +2,18 @@ package cz.mendelu.bikesharing.domain.statistics;
 
 import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.BikeTypeStatistic;
 import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.DailyRideStatistic;
+import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.DashboardStatistics;
 import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.DurationStatistics;
+import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.DurationByHourStatistic;
+import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.HeatmapStatistic;
 import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.HourlyRideStatistic;
 import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.RouteStatistic;
 import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.StationStatistics;
+import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.TopDayStatistic;
 import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.UserTypeStatistic;
+import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.WeekdayStatistic;
+import cz.mendelu.bikesharing.domain.statistics.StatisticsResponse.WeekendStatistic;
+import cz.mendelu.bikesharing.enums.UserType;
 import cz.mendelu.bikesharing.utils.response.ArrayResponse;
 import cz.mendelu.bikesharing.utils.response.ObjectResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -74,9 +81,10 @@ public class StatisticsController {
     public ArrayResponse<RouteStatistic> getRouteStatistics(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-            @RequestParam(defaultValue = "10") int limit
+            @RequestParam(defaultValue = "10") int limit,
+            @RequestParam(required = false) UserType userType
     ) {
-        var routes = statisticsService.getRouteStatistics(from, to, limit);
+        var routes = statisticsService.getRouteStatistics(from, to, limit, userType);
         return new ArrayResponse<>(routes, routes.size(), 1);
     }
 
@@ -142,5 +150,84 @@ public class StatisticsController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
     ) {
         return new ObjectResponse<>(statisticsService.getDurationStatistics(from, to), 1);
+    }
+
+    @GetMapping(value = "top-days", produces = "application/json")
+    @Operation(
+            summary = "Get most active days",
+            description = "Returns days with the highest number of rides."
+    )
+    public ArrayResponse<TopDayStatistic> getTopDayStatistics(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(defaultValue = "10") int limit
+    ) {
+        var topDays = statisticsService.getTopDayStatistics(from, to, limit);
+        return new ArrayResponse<>(topDays, topDays.size(), 1);
+    }
+
+    @GetMapping(value = "weekdays", produces = "application/json")
+    @Operation(
+            summary = "Get weekday ride statistics",
+            description = "Returns ride counts grouped by day of week."
+    )
+    public ArrayResponse<WeekdayStatistic> getWeekdayStatistics(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
+    ) {
+        var weekdays = statisticsService.getWeekdayStatistics(from, to);
+        return new ArrayResponse<>(weekdays, weekdays.size(), 1);
+    }
+
+    @GetMapping(value = "weekend", produces = "application/json")
+    @Operation(
+            summary = "Get weekend versus weekday statistics",
+            description = "Returns ride counts split into weekday and weekend groups."
+    )
+    public ArrayResponse<WeekendStatistic> getWeekendStatistics(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
+    ) {
+        var weekendStats = statisticsService.getWeekendStatistics(from, to);
+        return new ArrayResponse<>(weekendStats, weekendStats.size(), 1);
+    }
+
+    @GetMapping(value = "heatmap", produces = "application/json")
+    @Operation(
+            summary = "Get ride heatmap statistics",
+            description = "Returns ride counts grouped by day of week and hour."
+    )
+    public ArrayResponse<HeatmapStatistic> getHeatmapStatistics(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
+    ) {
+        var heatmap = statisticsService.getHeatmapStatistics(from, to);
+        return new ArrayResponse<>(heatmap, heatmap.size(), 1);
+    }
+
+    @GetMapping(value = "duration-by-hour", produces = "application/json")
+    @Operation(
+            summary = "Get duration by hour statistics",
+            description = "Returns average ride duration grouped by hour of day."
+    )
+    public ArrayResponse<DurationByHourStatistic> getDurationByHourStatistics(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
+    ) {
+        var durationByHour = statisticsService.getDurationByHourStatistics(from, to);
+        return new ArrayResponse<>(durationByHour, durationByHour.size(), 1);
+    }
+
+    @GetMapping(value = "dashboard", produces = "application/json")
+    @Operation(
+            summary = "Get dashboard statistics",
+            description = "Returns the main statistics needed to render a dashboard in one response."
+    )
+    public ObjectResponse<DashboardStatistics> getDashboardStatistics(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(defaultValue = "10") int limit
+    ) {
+        return new ObjectResponse<>(statisticsService.getDashboardStatistics(from, to, limit), 1);
     }
 }

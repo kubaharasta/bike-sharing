@@ -85,6 +85,22 @@ public class StatisticsIntegrationTest {
     }
 
     @Test
+    public void testGetRouteStatisticsByUserType() {
+        when()
+                .get("/statistics/routes?userType=MEMBER")
+        .then()
+                .statusCode(200)
+                .body("count", is(1))
+                .body("items[0].rideCount", is(1));
+
+        when()
+                .get("/statistics/routes?userType=CASUAL")
+        .then()
+                .statusCode(200)
+                .body("count", is(0));
+    }
+
+    @Test
     public void testGetDailyRideStatistics() {
         when()
                 .get("/statistics/daily")
@@ -143,5 +159,73 @@ public class StatisticsIntegrationTest {
                 .body("content.averageRideDurationMinutes", is(30.0F))
                 .body("content.shortestRideDurationMinutes", is(30.0F))
                 .body("content.longestRideDurationMinutes", is(30.0F));
+    }
+
+    @Test
+    public void testGetTopDayStatistics() {
+        when()
+                .get("/statistics/top-days")
+        .then()
+                .statusCode(200)
+                .body("items[0].date", is("2026-05-14"))
+                .body("items[0].rideCount", is(1));
+    }
+
+    @Test
+    public void testGetWeekdayStatistics() {
+        when()
+                .get("/statistics/weekdays")
+        .then()
+                .statusCode(200)
+                .body("items[0].dayOfWeek", is("THURSDAY"))
+                .body("items[0].rideCount", is(1));
+    }
+
+    @Test
+    public void testGetWeekendStatistics() {
+        when()
+                .get("/statistics/weekend")
+        .then()
+                .statusCode(200)
+                .body("items[0].periodType", is("WEEKDAY"))
+                .body("items[0].rideCount", is(1));
+    }
+
+    @Test
+    public void testGetHeatmapStatistics() {
+        when()
+                .get("/statistics/heatmap")
+        .then()
+                .statusCode(200)
+                .body("items[0].dayOfWeek", is("THURSDAY"))
+                .body("items[0].hour", is(8))
+                .body("items[0].rideCount", is(1));
+    }
+
+    @Test
+    public void testGetDurationByHourStatistics() {
+        when()
+                .get("/statistics/duration-by-hour")
+        .then()
+                .statusCode(200)
+                .body("items[0].hour", is(8))
+                .body("items[0].averageRideDurationMinutes", is(30.0F));
+    }
+
+    @Test
+    public void testGetDashboardStatistics() {
+        when()
+                .get("/statistics/dashboard")
+        .then()
+                .statusCode(200)
+                .body("content.overview.totalRides", is(1))
+                .body("content.dailyRides[0].date", is("2026-05-14"))
+                .body("content.hourlyRides[0].hour", is(8))
+                .body("content.routes[0].rideCount", is(1))
+                .body("content.bikeTypes[0].bikeType", is("CLASSIC_BIKE"))
+                .body("content.userTypes[0].userType", is("MEMBER"))
+                .body("content.duration.averageRideDurationMinutes", is(30.0F))
+                .body("content.topDays[0].date", is("2026-05-14"))
+                .body("content.weekdays[0].dayOfWeek", is("THURSDAY"));
     }
 }

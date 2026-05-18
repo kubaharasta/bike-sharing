@@ -214,6 +214,24 @@ public interface RideRepository extends JpaRepository<Ride, Long> {
             Pageable pageable
     );
 
+    @Query("""
+            SELECT r.startStation.name, r.endStation.name, COUNT(r)
+            FROM Ride r
+            WHERE r.startStation IS NOT NULL
+              AND r.endStation IS NOT NULL
+              AND r.userType = :userType
+              AND r.startedAt >= :from
+              AND r.startedAt < :to
+            GROUP BY r.startStation.name, r.endStation.name
+            ORDER BY COUNT(r) DESC
+            """)
+    List<Object[]> findTopRoutesByUserType(
+            @Param("from") Date from,
+            @Param("to") Date to,
+            @Param("userType") UserType userType,
+            Pageable pageable
+    );
+
     @Query(
             value = """
                     SELECT CAST(started_at AS date) AS ride_date, COUNT(*) AS ride_count
@@ -229,6 +247,23 @@ public interface RideRepository extends JpaRepository<Ride, Long> {
 
     @Query(
             value = """
+                    SELECT CAST(started_at AS date) AS ride_date, COUNT(*) AS ride_count
+                    FROM ride
+                    WHERE started_at >= :from
+                      AND started_at < :to
+                    GROUP BY CAST(started_at AS date)
+                    ORDER BY ride_count DESC, ride_date
+                    """,
+            nativeQuery = true
+    )
+    List<Object[]> findTopRideDays(
+            @Param("from") Date from,
+            @Param("to") Date to,
+            Pageable pageable
+    );
+
+    @Query(
+            value = """
                     SELECT CAST(EXTRACT(HOUR FROM started_at) AS integer) AS ride_hour, COUNT(*) AS ride_count
                     FROM ride
                     WHERE started_at >= :from
@@ -239,4 +274,66 @@ public interface RideRepository extends JpaRepository<Ride, Long> {
             nativeQuery = true
     )
     List<Object[]> findHourlyRideCounts(@Param("from") Date from, @Param("to") Date to);
+
+    @Query(
+            value = """
+                    SELECT CAST(EXTRACT(ISODOW FROM started_at) AS integer) AS day_of_week, COUNT(*) AS ride_count
+                    FROM ride
+                    WHERE started_at >= :from
+                      AND started_at < :to
+                    GROUP BY day_of_week
+                    ORDER BY day_of_week
+                    """,
+            nativeQuery = true
+    )
+    List<Object[]> findWeekdayRideCounts(@Param("from") Date from, @Param("to") Date to);
+
+    @Query(
+            value = """
+                    SELECT
+                        CASE
+                            WHEN EXTRACT(ISODOW FROM started_at) IN (6, 7) THEN 'WEEKEND'
+                            ELSE 'WEEKDAY'
+                        END AS period_type,
+                        COUNT(*) AS ride_count
+                    FROM ride
+                    WHERE started_at >= :from
+                      AND started_at < :to
+                    GROUP BY period_type
+                    ORDER BY period_type
+                    """,
+            nativeQuery = true
+    )
+    List<Object[]> findWeekendRideCounts(@Param("from") Date from, @Param("to") Date to);
+
+    @Query(
+            value = """
+                    SELECT
+                        CAST(EXTRACT(ISODOW FROM started_at) AS integer) AS day_of_week,
+                        CAST(EXTRACT(HOUR FROM started_at) AS integer) AS ride_hour,
+                        COUNT(*) AS ride_count
+                    FROM ride
+                    WHERE started_at >= :from
+                      AND started_at < :to
+                    GROUP BY day_of_week, ride_hour
+                    ORDER BY day_of_week, ride_hour
+                    """,
+            nativeQuery = true
+    )
+    List<Object[]> findRideHeatmap(@Param("from") Date from, @Param("to") Date to);
+
+    @Query(
+            value = """
+                    SELECT
+                        CAST(EXTRACT(HOUR FROM started_at) AS integer) AS ride_hour,
+                        COALESCE(AVG(EXTRACT(EPOCH FROM (ended_at - started_at)) / 60.0), 0) AS average_duration
+                    FROM ride
+                    WHERE started_at >= :from
+                      AND started_at < :to
+                    GROUP BY ride_hour
+                    ORDER BY ride_hour
+                    """,
+            nativeQuery = true
+    )
+    List<Object[]> findAverageDurationByHour(@Param("from") Date from, @Param("to") Date to);
 }

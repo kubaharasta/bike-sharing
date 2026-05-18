@@ -72,4 +72,55 @@ public class StatisticsResponse {
         private double shortestRideDurationMinutes;
         private double longestRideDurationMinutes;
     }
+
+    @Data
+    @AllArgsConstructor
+    public static class TopDayStatistic {
+        private LocalDate date;
+        private long rideCount;
+    }
+
+    @Data
+    @AllArgsConstructor
+    public static class WeekdayStatistic {
+        private String dayOfWeek;
+        private long rideCount;
+    }
+
+    @Data
+    @AllArgsConstructor
+    public static class WeekendStatistic {
+        private String periodType;
+        private long rideCount;
+    }
+
+    @Data
+    @AllArgsConstructor
+    public static class HeatmapStatistic {
+        private String dayOfWeek;
+        private int hour;
+        private long rideCount;
+    }
+
+    @Data
+    @AllArgsConstructor
+    public static class DurationByHourStatistic {
+        private int hour;
+        private double averageRideDurationMinutes;
+    }
+
+    @Data
+    @AllArgsConstructor
+    public static class DashboardStatistics {
+        private Statistics overview;
+        private List<DailyRideStatistic> dailyRides;
+        private List<HourlyRideStatistic> hourlyRides;
+        private StationStatistics stations;
+        private List<RouteStatistic> routes;
+        private List<BikeTypeStatistic> bikeTypes;
+        private List<UserTypeStatistic> userTypes;
+        private DurationStatistics duration;
+        private List<TopDayStatistic> topDays;
+        private List<WeekdayStatistic> weekdays;
+    }
 }
