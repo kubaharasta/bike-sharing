@@ -118,7 +118,9 @@ public class StationController {
             @ApiResponse(responseCode = "404", description = "Station not found")
     })
     public void deleteStation(@PathVariable Long id) {
-
+        stationService
+                .getStation(id)
+                .orElseThrow(NotFoundException::new);
         stationService.deleteStation(id);
     }
 }

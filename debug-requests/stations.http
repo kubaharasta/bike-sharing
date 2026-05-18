@@ -1,3 +1,5 @@
+@adminToken = paste-admin-access-token-here
+
 ### GET all stations
 GET http://localhost:8090/stations
 Accept: application/json
@@ -7,6 +9,7 @@ Accept: application/json
 ### POST create station
 POST http://localhost:8090/stations
 Content-Type: application/json
+Authorization: Bearer {{adminToken}}
 
 {
   "name": "Hlavní nádraží",
@@ -24,6 +27,7 @@ Accept: application/json
 ### PUT update station
 PUT http://localhost:8090/stations/1
 Content-Type: application/json
+Authorization: Bearer {{adminToken}}
 
 {
   "name": "Hlavní nádraží updated",
@@ -34,5 +38,6 @@ Content-Type: application/json
 
 ### DELETE station
 DELETE http://localhost:8090/stations/1
+Authorization: Bearer {{adminToken}}
 
 ###

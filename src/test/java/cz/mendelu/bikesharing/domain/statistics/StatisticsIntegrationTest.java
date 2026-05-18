@@ -42,10 +42,106 @@ public class StatisticsIntegrationTest {
                 .body("content.totalRides", is(1))
                 .body("content.classicBikeRides", is(1))
                 .body("content.electricBikeRides", is(0))
+                .body("content.classicBikePercentage", is(100.0F))
+                .body("content.electricBikePercentage", is(0.0F))
                 .body("content.memberRides", is(1))
                 .body("content.casualRides", is(0))
+                .body("content.memberPercentage", is(100.0F))
+                .body("content.casualPercentage", is(0.0F))
                 .body("content.averageRideDurationMinutes", is(30.0F))
                 .body("content.mostUsedStartStation", not(isEmptyOrNullString()))
                 .body("content.mostUsedEndStation", not(isEmptyOrNullString()));
+    }
+
+    @Test
+    public void testGetStatisticsWithDateFilter() {
+        when()
+                .get("/statistics?from=2026-05-15&to=2026-05-16")
+        .then()
+                .statusCode(200)
+                .body("content.totalRides", is(0))
+                .body("content.averageRideDurationMinutes", is(0.0F));
+    }
+
+    @Test
+    public void testGetStationStatistics() {
+        when()
+                .get("/statistics/stations")
+        .then()
+                .statusCode(200)
+                .body("content.topStartStations[0].rideCount", is(1))
+                .body("content.topEndStations[0].rideCount", is(1))
+                .body("content.busiestStations[0].rideCount", is(1));
+    }
+
+    @Test
+    public void testGetRouteStatistics() {
+        when()
+                .get("/statistics/routes")
+        .then()
+                .statusCode(200)
+                .body("count", is(1))
+                .body("items[0].rideCount", is(1));
+    }
+
+    @Test
+    public void testGetDailyRideStatistics() {
+        when()
+                .get("/statistics/daily")
+        .then()
+                .statusCode(200)
+                .body("items[0].date", is("2026-05-14"))
+                .body("items[0].rideCount", is(1));
+    }
+
+    @Test
+    public void testGetHourlyRideStatistics() {
+        when()
+                .get("/statistics/hours")
+        .then()
+                .statusCode(200)
+                .body("items[0].hour", is(8))
+                .body("items[0].rideCount", is(1));
+    }
+
+    @Test
+    public void testGetBikeTypeStatistics() {
+        when()
+                .get("/statistics/bike-types")
+        .then()
+                .statusCode(200)
+                .body("count", is(2))
+                .body("items[0].bikeType", is("CLASSIC_BIKE"))
+                .body("items[0].rideCount", is(1))
+                .body("items[0].percentage", is(100.0F))
+                .body("items[0].averageRideDurationMinutes", is(30.0F))
+                .body("items[1].bikeType", is("ELECTRIC_BIKE"))
+                .body("items[1].rideCount", is(0));
+    }
+
+    @Test
+    public void testGetUserTypeStatistics() {
+        when()
+                .get("/statistics/users")
+        .then()
+                .statusCode(200)
+                .body("count", is(2))
+                .body("items[0].userType", is("MEMBER"))
+                .body("items[0].rideCount", is(1))
+                .body("items[0].percentage", is(100.0F))
+                .body("items[0].averageRideDurationMinutes", is(30.0F))
+                .body("items[1].userType", is("CASUAL"))
+                .body("items[1].rideCount", is(0));
+    }
+
+    @Test
+    public void testGetDurationStatistics() {
+        when()
+                .get("/statistics/duration")
+        .then()
+                .statusCode(200)
+                .body("content.averageRideDurationMinutes", is(30.0F))
+                .body("content.shortestRideDurationMinutes", is(30.0F))
+                .body("content.longestRideDurationMinutes", is(30.0F));
     }
 }

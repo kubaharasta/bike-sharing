@@ -1,3 +1,5 @@
+@adminToken = paste-admin-access-token-here
+
 ### GET all rides
 GET http://localhost:8090/rides
 Accept: application/json
@@ -7,6 +9,7 @@ Accept: application/json
 ### POST create ride
 POST http://localhost:8090/rides
 Content-Type: application/json
+Authorization: Bearer {{adminToken}}
 
 {
   "externalRideId": "RIDE-001",
@@ -33,6 +36,7 @@ Accept: application/json
 ### PUT update ride
 PUT http://localhost:8090/rides/1
 Content-Type: application/json
+Authorization: Bearer {{adminToken}}
 
 {
   "externalRideId": "RIDE-001-UPDATED",
@@ -52,5 +56,6 @@ Content-Type: application/json
 
 ### DELETE ride
 DELETE http://localhost:8090/rides/1
+Authorization: Bearer {{adminToken}}
 
 ###
