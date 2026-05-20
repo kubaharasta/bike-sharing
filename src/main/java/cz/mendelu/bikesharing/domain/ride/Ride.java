@@ -1,5 +1,6 @@
 package cz.mendelu.bikesharing.domain.ride;
 
+import cz.mendelu.bikesharing.domain.defect.Defect;
 import cz.mendelu.bikesharing.domain.station.Station;
 import cz.mendelu.bikesharing.enums.BikeType;
 import cz.mendelu.bikesharing.enums.UserType;
@@ -11,6 +12,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Data
@@ -55,5 +58,8 @@ public class Ride {
     @NotNull
     @Enumerated(EnumType.STRING)
     private UserType userType;
+
+    @OneToMany(mappedBy = "ride", cascade = CascadeType.ALL)
+    private Set<Defect> defects = new HashSet<>();
 
 }

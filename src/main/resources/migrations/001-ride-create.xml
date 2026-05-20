@@ -40,4 +40,5 @@
                                  referencedTableName="station"
                                  referencedColumnNames="id"/>
     </changeSet>
+
 </databaseChangeLog>

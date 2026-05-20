@@ -1,0 +1,128 @@
+package cz.mendelu.bikesharing.domain.defect;
+
+import cz.mendelu.bikesharing.domain.ride.RideService;
+import cz.mendelu.bikesharing.utils.exceptions.NotFoundException;
+import cz.mendelu.bikesharing.utils.response.ArrayResponse;
+import cz.mendelu.bikesharing.utils.response.ObjectResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/defects")
+@Validated
+@Tag(
+        name = "Defects",
+        description = "Management of bike-sharing defects"
+)
+public class DefectController {
+
+    private final DefectService defectService;
+    private final RideService rideService;
+
+    public DefectController(DefectService defectService, RideService rideService) {
+        this.defectService = defectService;
+        this.rideService = rideService;
+    }
+
+    @GetMapping(value = "", produces = "application/json")
+    @Operation(
+            summary = "Get all defects",
+            description = "Returns a list of all defects saved in the database."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "List of defects")
+    })
+    public ArrayResponse<DefectResponse> getAllDefects() {
+        return ArrayResponse.of(
+                defectService.getAllDefects(),
+                DefectResponse::new
+        );
+    }
+
+    @GetMapping(value = "/{id}", produces = "application/json")
+    @Operation(
+            summary = "Get defect by ID",
+            description = "Returns a single defect by its ID."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Defect found"),
+            @ApiResponse(responseCode = "404", description = "Defect not found")
+    })
+    public ObjectResponse<DefectResponse> getDefectById(@PathVariable Long id) {
+        Defect defect = defectService
+                .getDefect(id)
+                .orElseThrow(NotFoundException::new);
+        return ObjectResponse.of(
+                defect,
+                DefectResponse::new
+        );
+    }
+
+    @PostMapping(value = "", produces = "application/json")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(
+            summary = "Create a station",
+            description = "Creates a new bike-sharing station and returns the created resource."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Station created successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request body")
+    })
+    public ObjectResponse<DefectResponse> createDefect(@RequestBody @Valid DefectRequest defectRequest) {
+        Defect defect = new Defect();
+        defectRequest.toDefect(defect, rideService);
+
+        defect = defectService.createDefect(defect);
+
+        return ObjectResponse.of(
+                defect,
+                DefectResponse::new
+        );
+    }
+
+    @PutMapping(value = "/{id}", produces = "application/json")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @Operation(
+            summary = "Fix defect",
+            description = "Fixes a defect by marking it as fixed."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "202", description = "Defect fixed"),
+            @ApiResponse(responseCode = "404", description = "Defect not found")
+    })
+    public ObjectResponse<DefectResponse> fixDefect(@PathVariable Long id) {
+        Defect defect = defectService
+                .getDefect(id)
+                .orElseThrow(NotFoundException::new);
+
+        defectService.fixDefect(defect);
+        return ObjectResponse.of(
+                defect,
+                DefectResponse::new
+        );
+    }
+
+    @DeleteMapping(value = "/{id}", produces = "application/json")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+            summary = "Delete defect",
+            description = "Deletes an existing defect by its ID"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "202", description = "Defect fixed"),
+            @ApiResponse(responseCode = "404", description = "Defect not found")
+    })
+    public void deleteDefect(@PathVariable Long id) {
+        defectService
+                .getDefect(id)
+                .orElseThrow(NotFoundException::new);
+        defectService.deleteDefect(id);
+    }
+}
