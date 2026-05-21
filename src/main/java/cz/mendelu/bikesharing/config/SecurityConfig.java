@@ -63,6 +63,7 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/", "/dashboard", "/index.html", "/styles.css", "/app.js", "/favicon.ico").permitAll()
                 .requestMatchers("/swagger", "/swagger/**", "/swagger-ui/**", "/api-docs/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/rides/**", "/stations/**", "/statistics/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/rides/**", "/stations/**").hasRole("ADMIN")

@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="cs" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Bike Sharing Dashboard</title>
+    <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+</head>
+<body th:attr="data-api-endpoint=${apiEndpoint},data-default-from=${defaultFrom},data-default-to=${defaultTo}">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="/" aria-label="Bike Sharing Dashboard">
+                <span class="brand-mark">⌁</span>
+                <span>
+                    <strong>Bike sharing</strong>
+                    <small>made simple</small>
+                </span>
+            </a>
+
+            <nav class="nav-list" aria-label="Hlavni navigace">
+                <a class="nav-item active" href="#overview" data-section="overview">
+                    <span class="nav-icon">▥</span>
+                    Overview
+                </a>
+                <a class="nav-item" href="#rides" data-section="rides">
+                    <span class="nav-icon">♢</span>
+                    Rides
+                </a>
+                <a class="nav-item" href="#stations" data-section="stations">
+                    <span class="nav-icon">⌖</span>
+                    Stations
+                </a>
+                <a class="nav-item" href="#routes" data-section="routes">
+                    <span class="nav-icon">⌁</span>
+                    Routes
+                </a>
+                <a class="nav-item" href="#users" data-section="users">
+                    <span class="nav-icon">♙</span>
+                    Users & bikes
+                </a>
+                <a class="nav-item" href="#analytics" data-section="analytics">
+                    <span class="nav-icon">⌁</span>
+                    Analytics
+                </a>
+                <a class="nav-item" href="#reports" data-section="reports">
+                    <span class="nav-icon">▤</span>
+                    Reports
+                </a>
+                <a class="nav-item" href="#settings" data-section="settings">
+                    <span class="nav-icon">⚙</span>
+                    Settings
+                </a>
+            </nav>
+
+            <div class="map-visual" aria-hidden="true">
+                <span class="map-pin"></span>
+                <span class="route route-a"></span>
+                <span class="route route-b"></span>
+            </div>
+
+            <div class="sidebar-card">
+                <span class="bike-glyph">♢</span>
+                <span>
+                    <strong>Bike sharing</strong>
+                    <small>made simple</small>
+                </span>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <header class="topbar">
+                <h1>Bike Sharing Dashboard</h1>
+
+                <form class="filters" id="dateForm">
+                    <label>
+                        <span>▣</span>
+                        <input id="fromDate" type="date" name="from" th:value="${defaultFrom}">
+                    </label>
+                    <label>
+                        <span>→</span>
+                        <input id="toDate" type="date" name="to" th:value="${defaultTo}">
+                    </label>
+                    <button class="compare-button" id="compareButton" type="button" aria-pressed="false">
+                        <span class="compare-icon">⇄</span>
+                        <span class="compare-label">Compare</span>
+                        <span class="compare-caret">⌄</span>
+                    </button>
+                    <button class="icon-button" type="submit" title="Obnovit data" aria-label="Obnovit data">↻</button>
+                    <div class="top-status">
+                        <span class="status-dot"></span>
+                        <span id="dataStatus">Nacitam data</span>
+                    </div>
+                </form>
+            </header>
+
+            <div class="page-view active" id="overviewView" data-view="overview">
+            <section class="metric-grid" id="metricGrid" aria-label="Klicove statistiky"></section>
+
+            <section class="dashboard-grid" id="overviewRides">
+                <article class="panel chart-panel wide">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Total rides</h3>
+                            <p>ⓘ</p>
+                        </div>
+                        <div class="segmented" role="group" aria-label="Typ grafu">
+                            <button class="active" type="button">Daily</button>
+                            <button type="button">Trend</button>
+                        </div>
+                    </div>
+                    <canvas id="dailyChart" height="270"></canvas>
+                </article>
+
+                <article class="panel chart-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Hourly demand</h3>
+                            <p>ⓘ</p>
+                        </div>
+                        <span class="peak-label"><i class="legend-dot amber"></i> Peak: 17:00 - 18:00</span>
+                    </div>
+                    <canvas id="hourlyChart" height="270"></canvas>
+                </article>
+            </section>
+
+            <section class="dashboard-grid lower-grid" id="overview">
+                <article class="panel list-panel" id="routes">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Top routes</h3>
+                            <p>ⓘ</p>
+                        </div>
+                        <span class="linklike">View all</span>
+                    </div>
+                    <div id="routesList" class="rank-list"></div>
+                </article>
+
+                <article class="panel list-panel" id="stations">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Station activity</h3>
+                            <p>ⓘ</p>
+                        </div>
+                        <span class="linklike">Live</span>
+                    </div>
+                    <div id="stationsList" class="station-list"></div>
+                </article>
+
+                <article class="panel heatmap-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Ride heatmap</h3>
+                            <p>ⓘ</p>
+                        </div>
+                        <span class="linklike">How to read</span>
+                    </div>
+                    <div id="heatmap" class="heatmap"></div>
+                    <div class="heatmap-legend">
+                        <span>Low</span>
+                        <i class="level level-0"></i>
+                        <i class="level level-1"></i>
+                        <i class="level level-2"></i>
+                        <i class="level level-3"></i>
+                        <i class="level level-4"></i>
+                        <span>High</span>
+                    </div>
+                </article>
+            </section>
+
+            <section class="dashboard-grid detail-grid" id="users">
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Users</h3>
+                            <p>Clenove vs. nahodni uzivatele</p>
+                        </div>
+                    </div>
+                    <div id="usersBreakdown" class="breakdown"></div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Bike types</h3>
+                            <p>Klasicka a elektricka kola</p>
+                        </div>
+                    </div>
+                    <div id="bikeBreakdown" class="breakdown"></div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Best days</h3>
+                            <p>Dny s nejvyssim provozem</p>
+                        </div>
+                    </div>
+                    <div id="topDays" class="compact-table"></div>
+                </article>
+            </section>
+            </div>
+
+            <div class="page-view" id="ridesView" data-view="rides">
+                <section class="page-title">
+                    <div>
+                        <p class="page-kicker">Ride operations</p>
+                        <h2>Rides</h2>
+                    </div>
+                    <div class="page-actions">
+                        <span class="status-chip">Live demand</span>
+                        <span class="status-chip muted">30 day window</span>
+                    </div>
+                </section>
+
+                <section class="rides-kpi-grid" id="ridesKpiGrid" aria-label="Ride statistics"></section>
+
+                <section class="rides-layout">
+                    <article class="panel rides-main-chart">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Ride volume</h3>
+                                <p>Daily rides with peak marker</p>
+                            </div>
+                            <span class="linklike">Updated live</span>
+                        </div>
+                        <canvas id="ridesDailyChart" height="280"></canvas>
+                    </article>
+
+                    <article class="panel ride-split-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Ride split</h3>
+                                <p>Bike and user mix</p>
+                            </div>
+                        </div>
+                        <div id="ridesSplit" class="rides-split"></div>
+                    </article>
+
+                    <article class="panel rides-hourly-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Hourly demand</h3>
+                                <p>Demand by hour</p>
+                            </div>
+                            <span class="peak-label"><i class="legend-dot amber"></i> Peak hour</span>
+                        </div>
+                        <canvas id="ridesHourlyChart" height="260"></canvas>
+                    </article>
+
+                    <article class="panel rides-table-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Recent rides</h3>
+                                <p>Latest activity sample</p>
+                            </div>
+                            <span class="linklike">Export CSV</span>
+                        </div>
+                        <div id="recentRides" class="rides-table"></div>
+                    </article>
+                </section>
+            </div>
+
+            <div class="page-view" id="stationsView" data-view="stations">
+                <section class="page-title">
+                    <div>
+                        <p class="page-kicker">Station network</p>
+                        <h2>Stations</h2>
+                    </div>
+                    <div class="page-actions">
+                        <span class="status-chip">Network healthy</span>
+                        <span class="status-chip muted">Top active stations</span>
+                    </div>
+                </section>
+
+                <section class="rides-kpi-grid" id="stationsKpiGrid" aria-label="Station statistics"></section>
+
+                <section class="stations-layout">
+                    <article class="panel station-map-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Station map</h3>
+                                <p>Activity hotspots</p>
+                            </div>
+                            <span class="linklike">Live</span>
+                        </div>
+                        <div id="stationMap" class="station-map"></div>
+                    </article>
+
+                    <article class="panel station-ranking-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Busiest stations</h3>
+                                <p>Total starts and ends</p>
+                            </div>
+                        </div>
+                        <div id="stationsBusiestList" class="station-list"></div>
+                    </article>
+
+                    <article class="panel station-ranking-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Top start stations</h3>
+                                <p>Most common origins</p>
+                            </div>
+                        </div>
+                        <div id="stationsStartList" class="station-list"></div>
+                    </article>
+
+                    <article class="panel station-ranking-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Top end stations</h3>
+                                <p>Most common destinations</p>
+                            </div>
+                        </div>
+                        <div id="stationsEndList" class="station-list"></div>
+                    </article>
+                </section>
+            </div>
+
+            <div class="page-view" id="routesView" data-view="routes">
+                <section class="page-title">
+                    <div>
+                        <p class="page-kicker">Route intelligence</p>
+                        <h2>Routes</h2>
+                    </div>
+                    <div class="page-actions">
+                        <span class="status-chip">Top corridors</span>
+                        <span class="status-chip muted">Origin to destination</span>
+                    </div>
+                </section>
+
+                <section class="rides-kpi-grid" id="routesKpiGrid" aria-label="Route statistics"></section>
+
+                <section class="routes-layout">
+                    <article class="panel route-flow-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Route flow</h3>
+                                <p>Most used station corridors</p>
+                            </div>
+                            <span class="linklike">Compare routes</span>
+                        </div>
+                        <div id="routeFlow" class="route-flow"></div>
+                    </article>
+
+                    <article class="panel route-ranking-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Top routes</h3>
+                                <p>Highest ride counts</p>
+                            </div>
+                        </div>
+                        <div id="routesPageList" class="rank-list"></div>
+                    </article>
+
+                    <article class="panel route-matrix-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Route matrix</h3>
+                                <p>Origin and destination intensity</p>
+                            </div>
+                            <span class="linklike">How to read</span>
+                        </div>
+                        <div id="routeMatrix" class="route-matrix"></div>
+                    </article>
+
+                    <article class="panel route-insights-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Route insights</h3>
+                                <p>Operational notes</p>
+                            </div>
+                        </div>
+                        <div id="routeInsights" class="insight-list"></div>
+                    </article>
+                </section>
+            </div>
+
+            <div class="page-view" id="usersView" data-view="users">
+                <section class="page-title">
+                    <div>
+                        <p class="page-kicker">Users and fleet</p>
+                        <h2>Users & bikes</h2>
+                    </div>
+                    <div class="page-actions">
+                        <span class="status-chip">Segment mix</span>
+                        <span class="status-chip muted">Members, casual, bike types</span>
+                    </div>
+                </section>
+
+                <section class="rides-kpi-grid" id="usersKpiGrid" aria-label="Users and bikes statistics"></section>
+
+                <section class="users-layout">
+                    <article class="panel segment-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>User segments</h3>
+                                <p>Member and casual behavior</p>
+                            </div>
+                            <span class="linklike">View cohorts</span>
+                        </div>
+                        <div id="usersPageSegments" class="segment-grid"></div>
+                    </article>
+
+                    <article class="panel segment-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Bike types</h3>
+                                <p>Classic and electric usage</p>
+                            </div>
+                            <span class="linklike">Fleet mix</span>
+                        </div>
+                        <div id="bikePageSegments" class="segment-grid"></div>
+                    </article>
+
+                    <article class="panel users-chart-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Usage profile</h3>
+                                <p>Average duration by segment</p>
+                            </div>
+                        </div>
+                        <div id="usageProfile" class="profile-bars"></div>
+                    </article>
+
+                    <article class="panel users-table-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Segment details</h3>
+                                <p>Ride count, share and duration</p>
+                            </div>
+                            <span class="linklike">Export</span>
+                        </div>
+                        <div id="segmentDetails" class="rides-table"></div>
+                    </article>
+                </section>
+            </div>
+
+            <div class="page-view" id="analyticsView" data-view="analytics">
+                <section class="page-title">
+                    <div>
+                        <p class="page-kicker">Advanced analytics</p>
+                        <h2>Analytics</h2>
+                    </div>
+                    <div class="page-actions">
+                        <button class="status-chip action-chip analytics-tab active" type="button" data-analytics-tab="patterns">Demand patterns</button>
+                        <button class="status-chip action-chip analytics-tab muted" type="button" data-analytics-tab="trend">Trend, weekday, duration</button>
+                    </div>
+                </section>
+
+                <section class="rides-kpi-grid" id="analyticsKpiGrid" aria-label="Analytics statistics"></section>
+
+                <section class="analytics-layout">
+                    <article class="panel analytics-trend-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Demand trend</h3>
+                                <p>Smoothed daily ride trend</p>
+                            </div>
+                            <span class="linklike">Forecast ready</span>
+                        </div>
+                        <canvas id="analyticsTrendChart" height="280"></canvas>
+                    </article>
+
+                    <article class="panel analytics-weekday-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Weekday profile</h3>
+                                <p>Rides by day of week</p>
+                            </div>
+                        </div>
+                        <div id="weekdayProfile" class="profile-bars"></div>
+                    </article>
+
+                    <article class="panel analytics-duration-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Duration profile</h3>
+                                <p>Average trip duration by hour</p>
+                            </div>
+                        </div>
+                        <canvas id="durationProfileChart" height="260"></canvas>
+                    </article>
+
+                    <article class="panel analytics-insights-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Analytics insights</h3>
+                                <p>Signals from current range</p>
+                            </div>
+                        </div>
+                        <div id="analyticsInsights" class="insight-list"></div>
+                    </article>
+                </section>
+            </div>
+
+            <div class="page-view" id="reportsView" data-view="reports">
+                <section class="page-title">
+                    <div>
+                        <p class="page-kicker">Exports and reporting</p>
+                        <h2>Reports</h2>
+                    </div>
+                    <div class="page-actions">
+                        <span class="status-chip">PDF / CSV ready</span>
+                        <span class="status-chip muted">Operational reports</span>
+                    </div>
+                </section>
+
+                <section class="rides-kpi-grid" id="reportsKpiGrid" aria-label="Report statistics"></section>
+
+                <section class="reports-layout">
+                    <article class="panel report-builder-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Report builder</h3>
+                                <p>Generate operational snapshots</p>
+                            </div>
+                            <span class="linklike">New template</span>
+                        </div>
+                        <div id="reportCards" class="report-card-grid"></div>
+                    </article>
+
+                    <article class="panel report-schedule-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Schedule</h3>
+                                <p>Automated report cadence</p>
+                            </div>
+                        </div>
+                        <div id="reportSchedule" class="insight-list"></div>
+                    </article>
+
+                    <article class="panel report-summary-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Data summary</h3>
+                                <p>Current report range</p>
+                            </div>
+                        </div>
+                        <div id="reportSummary" class="profile-bars"></div>
+                    </article>
+
+                    <article class="panel reports-table-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Recent reports</h3>
+                                <p>Generated files</p>
+                            </div>
+                            <span class="linklike">Download all</span>
+                        </div>
+                        <div id="recentReports" class="rides-table"></div>
+                    </article>
+                </section>
+            </div>
+
+            <div class="page-view" id="settingsView" data-view="settings">
+                <section class="page-title">
+                    <div>
+                        <p class="page-kicker">Dashboard preferences</p>
+                        <h2>Settings</h2>
+                    </div>
+                    <div class="page-actions">
+                        <span class="status-chip">Local preferences</span>
+                        <span class="status-chip muted">Saved in browser</span>
+                        <button class="status-chip action-chip" id="resetSettingsButton" type="button">Reset</button>
+                    </div>
+                </section>
+
+                <section class="settings-layout">
+                    <article class="panel settings-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Appearance</h3>
+                                <p>Display density and chart mode</p>
+                            </div>
+                        </div>
+                        <div class="settings-list">
+                            <label class="setting-row">
+                                <span>
+                                    <strong>Compact panels</strong>
+                                    <small>Reduce vertical spacing on dashboard cards.</small>
+                                </span>
+                                <input id="compactSetting" type="checkbox">
+                            </label>
+                            <label class="setting-row">
+                                <span>
+                                    <strong>Compare by default</strong>
+                                    <small>Show previous-period line when the page loads.</small>
+                                </span>
+                                <input id="compareSetting" type="checkbox">
+                            </label>
+                            <label class="setting-row">
+                                <span>
+                                    <strong>Trend chart default</strong>
+                                    <small>Use smoothed trend line for total rides.</small>
+                                </span>
+                                <input id="trendSetting" type="checkbox">
+                            </label>
+                        </div>
+                    </article>
+
+                    <article class="panel settings-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Data source</h3>
+                                <p>API connection and fallback behavior</p>
+                            </div>
+                            <span class="linklike" id="settingsApiState">Checking</span>
+                        </div>
+                        <div id="settingsDataSource" class="settings-list"></div>
+                    </article>
+
+                    <article class="panel settings-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Exports</h3>
+                                <p>Report output preferences</p>
+                            </div>
+                        </div>
+                        <div class="settings-list">
+                            <label class="setting-row">
+                                <span>
+                                    <strong>Preferred format</strong>
+                                    <small>Default export type for report actions.</small>
+                                </span>
+                                <select id="formatSetting">
+                                    <option value="pdf">PDF</option>
+                                    <option value="csv">CSV</option>
+                                    <option value="xlsx">XLSX</option>
+                                </select>
+                            </label>
+                            <label class="setting-row">
+                                <span>
+                                    <strong>Include demo fallback</strong>
+                                    <small>Keep dashboard populated when API is unavailable.</small>
+                                </span>
+                                <input id="demoSetting" type="checkbox" checked>
+                            </label>
+                        </div>
+                    </article>
+
+                    <article class="panel settings-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Notifications</h3>
+                                <p>Operational alerts</p>
+                            </div>
+                        </div>
+                        <div class="settings-list">
+                            <label class="setting-row">
+                                <span>
+                                    <strong>Peak demand alert</strong>
+                                    <small>Notify when hourly demand exceeds the normal pattern.</small>
+                                </span>
+                                <input id="peakAlertSetting" type="checkbox">
+                            </label>
+                            <label class="setting-row">
+                                <span>
+                                    <strong>Station imbalance alert</strong>
+                                    <small>Highlight stations that need operational attention.</small>
+                                </span>
+                                <input id="stationAlertSetting" type="checkbox">
+                            </label>
+                        </div>
+                    </article>
+
+                    <article class="panel settings-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>System info</h3>
+                                <p>Current dashboard session</p>
+                            </div>
+                        </div>
+                        <div id="settingsSystemInfo" class="settings-list"></div>
+                    </article>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script th:src="@{/app.js}" src="app.js"></script>
+</body>
+</html>
