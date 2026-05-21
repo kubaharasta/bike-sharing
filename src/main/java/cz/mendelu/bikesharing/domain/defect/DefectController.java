@@ -7,7 +7,6 @@ import cz.mendelu.bikesharing.utils.response.ObjectResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -69,7 +68,7 @@ public class DefectController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
             summary = "Create a station",
-            description = "Creates a new bike-sharing station and returns the created resource."
+            description = "Creates a new defects and returns the created resource."
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Station created successfully"),

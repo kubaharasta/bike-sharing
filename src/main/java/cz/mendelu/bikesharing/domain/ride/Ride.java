@@ -1,6 +1,7 @@
 package cz.mendelu.bikesharing.domain.ride;
 
 import cz.mendelu.bikesharing.domain.defect.Defect;
+import cz.mendelu.bikesharing.domain.evaluation.Evaluation;
 import cz.mendelu.bikesharing.domain.station.Station;
 import cz.mendelu.bikesharing.enums.BikeType;
 import cz.mendelu.bikesharing.enums.UserType;
@@ -61,5 +62,8 @@ public class Ride {
 
     @OneToMany(mappedBy = "ride", cascade = CascadeType.ALL)
     private Set<Defect> defects = new HashSet<>();
+
+    @OneToOne(mappedBy = "ride", cascade = CascadeType.ALL)
+    private Evaluation evaluation = null;
 
 }

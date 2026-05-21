@@ -4,7 +4,6 @@ import cz.mendelu.bikesharing.domain.ride.Ride;
 import cz.mendelu.bikesharing.domain.ride.RideService;
 import cz.mendelu.bikesharing.utils.exceptions.NotFoundException;
 import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
