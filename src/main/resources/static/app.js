@@ -98,7 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setDefaultDates();
     bindEvents();
     setInitialView();
-    loadDashboard();
+    // loadDashboard() is now called by dashboard.html AFTER Keycloak auth succeeds
 });
 
 function bindEvents() {
@@ -299,7 +299,7 @@ async function loadDashboard() {
 
     try {
         const endpoint = document.body.dataset.apiEndpoint || "/statistics/dashboard";
-        const response = await fetch(`${endpoint}?${params.toString()}`, {
+        const response = await keycloak.authFetch(`${endpoint}?${params.toString()}`, {
             headers: { Accept: "application/json" },
             signal: controller.signal
         });

@@ -729,6 +729,10 @@
             // Auth OK - odstranime overlay a zobrazime dashboard
             if (overlay) overlay.remove();
 
+            if (typeof loadDashboard === "function") {
+                loadDashboard();
+            }
+
             // Pridame tlacitko pro odhlaseni do topbaru
             const topbar = document.querySelector(".topbar");
             if (topbar) {

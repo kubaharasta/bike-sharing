@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+        xmlns:pro="http://www.liquibase.org/xml/ns/pro"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd
+        http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd">
+    <changeSet id="1" author="jakubharasta">
+        <createTable tableName="bike_user">
+            <column name="id" type="uuid">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="keycloak_id" type="varchar(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="first_name" type="varchar(255)"/>
+            <column name="last_name" type="varchar(255)"/>
+            <column name="email" type="varchar(255)"/>
+        </createTable>
+
+        <addColumn tableName="ride">
+            <column name="user_id" type="uuid"/>
+        </addColumn>
+        
+        <addForeignKeyConstraint baseTableName="ride" baseColumnNames="user_id"
+                                 constraintName="fk_ride_user"
+                                 referencedTableName="bike_user" referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+    </changeSet>
+
+    <!-- favorite stations many-to-many table -->
+    <changeSet id="2" author="jakubharasta">
+        <createTable tableName="user_favorite_station">
+            <column name="user_id" type="uuid">
+                <constraints nullable="false"/>
+            </column>
+            <column name="station_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey tableName="user_favorite_station" columnNames="user_id, station_id" constraintName="pk_user_favorite_station"/>
+        
+        <addForeignKeyConstraint baseTableName="user_favorite_station" baseColumnNames="user_id"
+                                 constraintName="fk_ufs_user"
+                                 referencedTableName="bike_user" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint baseTableName="user_favorite_station" baseColumnNames="station_id"
+                                 constraintName="fk_ufs_station"
+                                 referencedTableName="station" referencedColumnNames="id"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

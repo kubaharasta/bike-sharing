@@ -54,10 +54,11 @@ const keycloak = (() => {
             client_id:     config.clientId,
             redirect_uri:  redirectUri,
             response_type: "code",
+            scope:         "openid",
             state:         state
         });
 
-        return params.toString() + "&scope=openid%20profile";
+        return params.toString();
     }
 
     // --- Keycloak Login Redirect ---

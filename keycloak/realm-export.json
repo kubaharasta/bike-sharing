@@ -72,6 +72,7 @@
   ],
   "users": [
     {
+      "id": "e301980a-993c-442b-a111-9257e8cc4bb4",
       "username": "user",
       "enabled": true,
       "emailVerified": true,
@@ -87,6 +88,7 @@
       ]
     },
     {
+      "id": "f5832a2f-124b-4b21-8f59-cf36437d0482",
       "username": "admin-user",
       "enabled": true,
       "emailVerified": true,
