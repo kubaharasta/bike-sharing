@@ -5,8 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${pageTitle}">Bike Sharing Dashboard</title>
     <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+    <style>
+        /* Auth overlay - zakryje dashboard dokud se neoveri prihlaseni */
+        #auth-overlay {
+            position: fixed;
+            inset: 0;
+            background: #0f1117;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            color: rgba(255,255,255,.6);
+            font-size: .95rem;
+        }
+        #auth-overlay .auth-spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(255,255,255,.1);
+            border-top-color: #18d8ee;
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
 </head>
-<body th:attr="data-api-endpoint=${apiEndpoint},data-default-from=${defaultFrom},data-default-to=${defaultTo}">
+<body th:attr="data-api-endpoint=${apiEndpoint},data-default-from=${defaultFrom},data-default-to=${defaultTo},data-keycloak-url=${keycloakUrl},data-keycloak-realm=${keycloakRealm},data-keycloak-client=${keycloakClient}">
+
+    <!-- Auth overlay: zakryva dashboard dokud JS neoveri/neziska token -->
+    <div id="auth-overlay">
+        <div class="auth-spinner"></div>
+        <span>Ověřuji přihlášení…</span>
+    </div>
     <div class="app-shell">
         <aside class="sidebar">
             <a class="brand" href="/" aria-label="Bike Sharing Dashboard">
@@ -679,6 +710,37 @@
         </main>
     </div>
 
+    <script th:src="@{/keycloak-auth.js}" src="keycloak-auth.js"></script>
     <script th:src="@{/app.js}" src="app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const overlay = document.getElementById("auth-overlay");
+            let authenticated = false;
+            try {
+                authenticated = await keycloak.requireAuth();
+            } catch (err) {
+                console.error("[Keycloak] Auth check failed:", err);
+                window.location.href = "/";
+                return;
+            }
+
+            if (!authenticated) return; // requireAuth uz presmeroval na /
+
+            // Auth OK - odstranime overlay a zobrazime dashboard
+            if (overlay) overlay.remove();
+
+            // Pridame tlacitko pro odhlaseni do topbaru
+            const topbar = document.querySelector(".topbar");
+            if (topbar) {
+                const logoutBtn = document.createElement("button");
+                logoutBtn.className = "icon-button";
+                logoutBtn.title = "Odhlásit se";
+                logoutBtn.setAttribute("aria-label", "Odhlásit se");
+                logoutBtn.textContent = "⏻";
+                logoutBtn.addEventListener("click", () => keycloak.logout());
+                topbar.appendChild(logoutBtn);
+            }
+        });
+    </script>
 </body>
 </html>

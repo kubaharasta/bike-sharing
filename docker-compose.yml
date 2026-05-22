@@ -25,5 +25,17 @@ services:
     volumes:
       - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
 
+  backend:
+    build: .
+    container_name: bikesharing_backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bike_sharing
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/EA/protocol/openid-connect/certs
+    ports:
+      - "8090:8090"
+    depends_on:
+      - postgres
+      - keycloak
+
 volumes:
   postgres_data:

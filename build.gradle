@@ -51,3 +51,10 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+// Build a Docker image without a Dockerfile using Cloud Native Buildpacks.
+// Usage: ./gradlew bootBuildImage -x test
+// Creates the image: bikesharing-backend:latest
+bootBuildImage {
+	imageName = 'bikesharing-backend:latest'
+}

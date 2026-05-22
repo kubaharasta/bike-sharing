@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="cs" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Přihlášení – Bike Sharing</title>
+    <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+    <style>
+        .login-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--panel-glass);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 3rem 2.5rem 2.5rem;
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+            animation: fadeUp .4s cubic-bezier(0.16, 1, 0.3, 1) both;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: .8rem;
+            margin-bottom: 2rem;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .login-brand-mark {
+            font-size: 2.2rem;
+            line-height: 1;
+            color: var(--cyan);
+            text-shadow: 0 0 18px rgba(24, 216, 238, 0.5);
+        }
+
+        .login-brand strong {
+            font-size: 1.3rem;
+            display: block;
+            font-weight: 800;
+            text-align: left;
+        }
+
+        .login-brand small {
+            font-size: .8rem;
+            color: var(--muted);
+            display: block;
+            text-align: left;
+        }
+
+        .login-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin: 0 0 .8rem;
+            color: #f6fbfd;
+        }
+
+        .login-subtitle {
+            font-size: .95rem;
+            color: var(--muted);
+            margin: 0 0 2.5rem;
+            line-height: 1.5;
+        }
+
+        .login-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .75rem;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            color: #071018;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        /* log in button */
+        .login-btn-primary {
+            background: linear-gradient(135deg, var(--cyan) 0%, var(--green) 100%);
+            box-shadow: 0 0 16px rgba(24, 216, 238, 0.25);
+        }
+
+        .login-btn-primary:hover:not(:disabled) {
+            opacity: .9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(24, 216, 238, 0.4);
+        }
+
+        /* sign up button */
+        .login-btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--line);
+        }
+
+        .login-btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--cyan);
+            transform: translateY(-2px);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            filter: grayscale(0.5);
+        }
+
+        .login-btn-icon {
+            font-size: 1.3rem;
+            line-height: 1;
+        }
+
+        .login-footer {
+            margin-top: 2rem;
+            font-size: .8rem;
+            color: rgba(154, 171, 182, 0.6);
+            line-height: 1.6;
+        }
+
+        .login-status {
+            margin-top: 1.2rem;
+            font-size: .85rem;
+            min-height: 1.2em;
+            color: var(--cyan);
+        }
+    </style>
+</head>
+<body th:attr="data-keycloak-url=${keycloakUrl},data-keycloak-realm=${keycloakRealm},data-keycloak-client=${keycloakClient}">
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <a class="login-brand" href="/">
+                <span class="login-brand-mark">🚲</span>
+                <span>
+                        <strong>Bike Sharing</strong>
+                        <small>Data & Analytics</small>
+                    </span>
+            </a>
+
+            <h1 class="login-title">System Access</h1>
+            <p class="login-subtitle">
+                This system is used to monitor and analyze the operation of the bike-sharing network. You must log in or register to access the dashboard.
+            </p>
+
+            <div class="login-actions">
+                <button id="loginBtn" class="login-btn login-btn-primary" type="button">
+                    <span class="login-btn-icon">🔐</span>
+                    Log in
+                </button>
+
+                <button id="registerBtn" class="login-btn login-btn-secondary" type="button">
+                    <span class="login-btn-icon">📝</span>
+                    Register
+                </button>
+            </div>
+
+            <p class="login-status" id="loginStatus"></p>
+
+            <p class="login-footer">
+                Access is restricted to authorized users only.
+            </p>
+        </div>
+    </div>
+
+    <script th:src="@{/keycloak-auth.js}" src="keycloak-auth.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const statusEl = document.getElementById("loginStatus");
+            const loginBtn = document.getElementById("loginBtn");
+            const registerBtn = document.getElementById("registerBtn");
+
+            if (keycloak.isTokenValid()) {
+                statusEl.textContent = "You are already logged in. Redirecting...";
+                window.location.href = "/dashboard";
+                return;
+            }
+
+            loginBtn.addEventListener("click", () => {
+                statusEl.textContent = "Redirecting to the login page...";
+                loginBtn.disabled = true;
+                registerBtn.disabled = true;
+                keycloak.login("/dashboard");
+            });
+
+            registerBtn.addEventListener("click", () => {
+                statusEl.textContent = "Redirecting to the sign-up page...";
+                loginBtn.disabled = true;
+                registerBtn.disabled = true;
+                keycloak.register({ redirectUri: window.location.origin + "/dashboard" });
+            });
+        });
+    </script>
+</body>
+</html>
