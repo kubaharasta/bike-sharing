@@ -50,4 +50,8 @@ public class RideService {
     private RideResponse convertToResponse(Ride ride) {
         return new RideResponse(ride);
     }
+
+    public long countRides() {
+        return rideRepository.count();
+    }
 }

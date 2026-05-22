@@ -40,7 +40,14 @@ public class DataImporter {
     @PostConstruct
     public void importRides() {
         long startTime = System.currentTimeMillis();
-        log.info("Starting import of CSV file...");
+        log.info("Checking database for existing ride data...");
+
+        if (rideService.countRides() > 0) {
+            log.info("Database already contains data. CSV import skipped.");
+            return;
+        }
+
+        log.info("Database is empty. Starting import of CSV file...");
 
         Resource resource = resourceLoader.getResource("classpath:data/rides.csv");
 
@@ -70,16 +77,8 @@ public class DataImporter {
 
             // read row by row
             String[] nextLine;
-            int readLines = 0; ///////
 
             while ((nextLine = reader.readNext()) != null) {
-                ///////
-                readLines++;
-                if (readLines <= 5) {
-                    log.info("Radek {}: delka sloupcu={}, prvni prvek='{}'", readLines, nextLine.length, nextLine[0]);
-                }
-                ///////
-
 
                 if (nextLine.length < 13) continue;
 
