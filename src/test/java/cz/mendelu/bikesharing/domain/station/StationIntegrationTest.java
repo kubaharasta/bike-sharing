@@ -30,6 +30,7 @@ public class StationIntegrationTest {
 
     @BeforeEach
     public void configureRestAssured() {
+        RestAssured.reset();
         RestAssured.baseURI = BASE_URI;
         RestAssured.port = port;
     }

@@ -25,6 +25,7 @@ public class OpenApiIntegrationTest {
 
     @BeforeEach
     public void configureRestAssured() {
+        RestAssured.reset();
         RestAssured.baseURI = BASE_URI;
         RestAssured.port = port;
     }
@@ -35,9 +36,8 @@ public class OpenApiIntegrationTest {
                 .get("/api-docs")
         .then()
                 .statusCode(200)
-                .body("components.securitySchemes.bearerAuth.type", is("http"))
-                .body("components.securitySchemes.bearerAuth.scheme", is("bearer"))
-                .body("components.securitySchemes.bearerAuth.bearerFormat", is("JWT"));
+                .body("components.securitySchemes.keycloak_auth.type", is("oauth2"))
+                .body("components.securitySchemes.keycloak_auth.flows.password.tokenUrl", notNullValue());
     }
 
     @Test
@@ -46,11 +46,11 @@ public class OpenApiIntegrationTest {
                 .get("/api-docs")
         .then()
                 .statusCode(200)
-                .body("paths.'/rides'.post.security[0].bearerAuth", notNullValue())
-                .body("paths.'/rides/{id}'.put.security[0].bearerAuth", notNullValue())
-                .body("paths.'/rides/{id}'.delete.security[0].bearerAuth", notNullValue())
-                .body("paths.'/stations'.post.security[0].bearerAuth", notNullValue())
-                .body("paths.'/stations/{id}'.put.security[0].bearerAuth", notNullValue())
-                .body("paths.'/stations/{id}'.delete.security[0].bearerAuth", notNullValue());
+                .body("paths.'/rides'.post.security[0].keycloak_auth", notNullValue())
+                .body("paths.'/rides/{id}'.put.security[0].keycloak_auth", notNullValue())
+                .body("paths.'/rides/{id}'.delete.security[0].keycloak_auth", notNullValue())
+                .body("paths.'/stations'.post.security[0].keycloak_auth", notNullValue())
+                .body("paths.'/stations/{id}'.put.security[0].keycloak_auth", notNullValue())
+                .body("paths.'/stations/{id}'.delete.security[0].keycloak_auth", notNullValue());
     }
 }
