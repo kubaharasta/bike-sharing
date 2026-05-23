@@ -1,5 +1,95 @@
-### GET statistics
-GET http://localhost:8090/statistics
+### GET all statistics (PUBLIC)
+GET http://localhost:8091/statistics
+Accept: application/json
+
+###
+
+### GET statistics filtered by date
+GET http://localhost:8091/statistics?from=2026-05-01&to=2026-05-31
+Accept: application/json
+
+###
+
+### GET stations statistics
+GET http://localhost:8091/statistics/stations
+Accept: application/json
+
+###
+
+### GET routes statistics
+GET http://localhost:8091/statistics/routes
+Accept: application/json
+
+###
+
+### GET route statistics - only MEMBER users
+GET http://localhost:8091/statistics/routes?userType=MEMBER
+Accept: application/json
+
+###
+
+### GET daily statistics
+GET http://localhost:8091/statistics/daily
+Accept: application/json
+
+###
+
+### GET hourly statistics
+GET http://localhost:8091/statistics/hours
+Accept: application/json
+
+###
+
+### GET statistics by bike type
+GET http://localhost:8091/statistics/bike-types
+Accept: application/json
+
+###
+
+### GET statistics by user type
+GET http://localhost:8091/statistics/users
+Accept: application/json
+
+###
+
+### GET ride duration statistics
+GET http://localhost:8091/statistics/duration
+Accept: application/json
+
+###
+
+### GET top days statistics
+GET http://localhost:8091/statistics/top-days
+Accept: application/json
+
+###
+
+### GET statistics by day of the week
+GET http://localhost:8091/statistics/weekdays
+Accept: application/json
+
+###
+
+### GET weekend vs. week
+GET http://localhost:8091/statistics/weekend
+Accept: application/json
+
+###
+
+### GET heatmap
+GET http://localhost:8091/statistics/heatmap
+Accept: application/json
+
+###
+
+### GET duration by hour
+GET http://localhost:8091/statistics/duration-by-hour
+Accept: application/json
+
+###
+
+### GET dashboard (aggregation of all statistics)
+GET http://localhost:8091/statistics/dashboard
 Accept: application/json
 
 ###

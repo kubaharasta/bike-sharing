@@ -1,13 +1,21 @@
-@adminToken = paste-admin-access-token-here
+### auth.http tokens
+@adminToken = eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJPLVgwUFFmb3hrdmdJdHE2cFBtWkc3X2N3NTNqR2lmRlhlOUZmcWZrb0dZIn0.eyJleHAiOjE3Nzk1NDkxODUsImlhdCI6MTc3OTU0ODg4NSwianRpIjoiYmY5YTFlNTUtODk0OS00N2QyLTljZGQtZGMwYTk3ODZlMjMwIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgwL3JlYWxtcy9FQSIsInN1YiI6ImY1ODMyYTJmLTEyNGItNGIyMS04ZjU5LWNmMzY0MzdkMDQ4MiIsInR5cCI6IkJlYXJlciIsImF6cCI6IndlYi1hcHAiLCJzZXNzaW9uX3N0YXRlIjoiZmMxMjliNWMtMDU0MS00NDFhLTkyOTctMDRkY2RhZmZmYzBmIiwiYWNyIjoiMSIsImFsbG93ZWQtb3JpZ2lucyI6WyIqIl0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJBRE1JTiIsIlVTRVIiXX0sInNjb3BlIjoiZW1haWwgcHJvZmlsZSIsInNpZCI6ImZjMTI5YjVjLTA1NDEtNDQxYS05Mjk3LTA0ZGNkYWZmZmMwZiIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJhZG1pbi11c2VyIn0.cmXVv6QTc0isc94Zd33N2vttr-mXKZUSwBYfFvsjWdD7AKmG5sTXcLMAu6SHpRF2EqgxZv7Kyy5pqmjUk8xAj6wy-y7AmgNC0QSfn3cz3q-kxSH126is84kLxJWKJjiq5zT9uGFegEMPkVhnx2TJ7l_FgmHmOAboPwDcHyjW1z_jZsWcefViUS8T1xMX0rTxLm9XM7skN0jvx7eMhb7ZoL6uDv2m0UEYgNLsjisOnZFqoLaed1xiApEn6FM6KvMReZRjjyZW8cdhp5JRjFRz9CNGR2sGBpr4XilkCX_zRCpVJGm52rql6-gNGDb-ZlYlZtWFznOmoGThNlHd5ZrwYA
+@userToken  = eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJPLVgwUFFmb3hrdmdJdHE2cFBtWkc3X2N3NTNqR2lmRlhlOUZmcWZrb0dZIn0.eyJleHAiOjE3Nzk1NDkyMDEsImlhdCI6MTc3OTU0ODkwMSwianRpIjoiYzFmYTdhNTAtY2E5Yy00MTY3LTg1ZmUtMTA1NDg3ZjdiOTI5IiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgwL3JlYWxtcy9FQSIsInN1YiI6ImUzMDE5ODBhLTk5M2MtNDQyYi1hMTExLTkyNTdlOGNjNGJiNCIsInR5cCI6IkJlYXJlciIsImF6cCI6IndlYi1hcHAiLCJzZXNzaW9uX3N0YXRlIjoiZjJmMjdkZmYtZTVlZC00MTYyLThmYWItOGU1MTQyNjEwOWRmIiwiYWNyIjoiMSIsImFsbG93ZWQtb3JpZ2lucyI6WyIqIl0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJVU0VSIl19LCJzY29wZSI6ImVtYWlsIHByb2ZpbGUiLCJzaWQiOiJmMmYyN2RmZi1lNWVkLTQxNjItOGZhYi04ZTUxNDI2MTA5ZGYiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwicHJlZmVycmVkX3VzZXJuYW1lIjoidXNlciJ9.f9VTEkV5EMIkXdoUC6jjr9h54oG059ssnh0Ogev2Gqv0wCjCiiHjz8Imv0h6HFniGWyakqsw9t3okDKbDvvmFczAr3zFJgkHcKUn-LEa1Ez1KoV9iq5LFCYDlVKGZUBIc_ZnTnkhxvaV6lFE1hi-XFyHXm0gw-PVmcuaUVBWOk3vMEf2-pTBCKD3BKYNomZan_QlxK9imeJgt_8dl6Nt_7G7cesk2UoRyBQICtrNdHRpDp3b9CvXABDK3pq34GmYXErh87oGKZFL2MBWJDcmBF6USddkIOJWx7cUhJAnImZ9tsoRLgzqiX7IdDGM4H0weJxdgDt3pKC_rE7avmFB1g
 
-### GET all rides
-GET http://localhost:8090/rides
+### GET all rides (PUBLIC)
+GET http://localhost:8091/rides
 Accept: application/json
 
 ###
 
-### POST create ride
-POST http://localhost:8090/rides
+### GET ride by ID (PUBLIC)
+GET http://localhost:8091/rides/5
+Accept: application/json
+
+###
+
+### POST create ride (ADMIN)
+POST http://localhost:8091/rides
 Content-Type: application/json
 Authorization: Bearer {{adminToken}}
 
@@ -27,14 +35,8 @@ Authorization: Bearer {{adminToken}}
 
 ###
 
-### GET ride by ID
-GET http://localhost:8090/rides/1
-Accept: application/json
-
-###
-
-### PUT update ride
-PUT http://localhost:8090/rides/1
+### PUT update ride (ADMIN)
+PUT http://localhost:8091/rides/5
 Content-Type: application/json
 Authorization: Bearer {{adminToken}}
 
@@ -54,8 +56,29 @@ Authorization: Bearer {{adminToken}}
 
 ###
 
-### DELETE ride
-DELETE http://localhost:8090/rides/1
+### DELETE ride (ADMIN)
+DELETE http://localhost:8091/rides/8
 Authorization: Bearer {{adminToken}}
+
+###
+
+### POST create ride as USER (403 Forbidden expected)
+POST http://localhost:8091/rides
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "externalRideId": "RIDE-FORBIDDEN",
+  "bikeType": "CLASSIC_BIKE",
+  "startedAt": "2026-05-20T10:00:00.000Z",
+  "endedAt": "2026-05-20T10:30:00.000Z",
+  "userType": "MEMBER",
+  "startStationId": 1,
+  "endStationId": 2,
+  "startLat": 49.1951,
+  "startLng": 16.6068,
+  "endLat": 49.2000,
+  "endLng": 16.6100
+}
 
 ###

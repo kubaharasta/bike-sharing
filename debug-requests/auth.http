@@ -1,0 +1,16 @@
+
+### Login as admin-user (role: USER + ADMIN)
+POST http://localhost:8080/realms/EA/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+username=admin-user&password=123&grant_type=password&client_id=web-app
+
+###
+
+### Login as user (role: USER)
+POST http://localhost:8080/realms/EA/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+username=user&password=123&grant_type=password&client_id=web-app
+
+###

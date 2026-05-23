@@ -18,29 +18,40 @@ src/main/resources/data/rides.csv
 
 > Pokud složka `src/main/resources/data/` neexistuje, vytvoř ji ručně.
 
-### 2. Spuštění infrastruktury (Docker)
+### 2. Možnosti spuštění
+
+Projekt lze spustit dvěma způsoby:
+
+#### A) Vývojový režim (Local Dev Mode) - Doporučeno pro testování API
+Spustí pouze infrastrukturu v Dockeru, backend běží lokálně připojený na oddělenou dev databázi.
+
+1. Spuštění infrastruktury (Keycloak + PostgreSQL dev a prod):
+   ```bash
+   docker-compose up -d
+   ```
+2. Spuštění backendu (využije profil `dev` a dev databázi na portu `5433`):
+   ```bash
+   ./gradlew bootRun --args='--spring.profiles.active=dev'
+   ```
+> 💡 Pro testování API v tomto režimu využijte připravené HTTP requesty ve složce [`debug-requests/`](debug-requests/README.md).
+
+#### B) Produkční režim (Plně v Dockeru)
+Spustí celou aplikaci (databázi, Keycloak i backend) kompletně v Dockeru. Backend se připojí na hlavní produkční databázi na portu `5432`.
 
 ```bash
-docker-compose up -d
+docker-compose --profile prod up -d --build
 ```
+*(Backend poběží v kontejneru `bikesharing_backend` na výchozím portu **8090**).*
 
-Spustí:
-- PostgreSQL na portu `5432` (db: `bike_sharing`, user: `postgres`, heslo: `123`)
-- Keycloak na portu `8080` (admin: `admin` / `123`)
+### 3. Přístup k aplikaci
 
-### 3. Spuštění aplikace
-
-```bash
-./gradlew bootRun
-```
-
-Aplikace běží na **http://localhost:8090** (nebo dle konfigurace v `application.properties`).
-
-### 4. Swagger UI
-
-Po spuštění je API dokumentace dostupná na **http://localhost:8090/swagger**.
-
----
+- **Vývojový režim (Dev)**:
+  - API: **http://localhost:8091**
+  - Swagger UI: **http://localhost:8091/swagger**
+- **Produkční režim (Docker)**:
+  - API: **http://localhost:8090**
+  - Swagger UI: **http://localhost:8090/swagger**
+- **Keycloak Admin**: **http://localhost:8080** (přihlášení: `admin` / `123`)
 
 ## Testování
 

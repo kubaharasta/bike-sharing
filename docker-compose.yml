@@ -11,6 +11,18 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  postgres-dev:
+    image: postgres:16
+    container_name: bike_sharing_dev
+    environment:
+      POSTGRES_DB: bike_sharing_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+
   keycloak:
     image: quay.io/keycloak/keycloak:18.0.2
     container_name: keycloak
@@ -28,9 +40,13 @@ services:
   backend:
     build: .
     container_name: bikesharing_backend
+    profiles: [prod]
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bike_sharing
+      # JWK_SET_URI uses internal Docker hostname for token validation (container-to-container)
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/EA/protocol/openid-connect/certs
+      # ISSUER_URI must use localhost so the browser can reach Keycloak for login redirects
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8080/realms/EA
     ports:
       - "8090:8090"
     depends_on:
@@ -39,3 +55,4 @@ services:
 
 volumes:
   postgres_data:
+  postgres_dev_data:
