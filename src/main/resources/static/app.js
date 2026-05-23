@@ -4,7 +4,14 @@ const state = {
     compareEnabled: false,
     dailyMode: "daily",
     currentView: "overview",
-    reportTemplates: []
+    reportTemplates: [],
+    appliedFrom: "",
+    appliedTo: "",
+    filterActive: false,
+    filterTimer: null,
+    dashboardRequestId: 0,
+    dashboardAbortController: null,
+    loadingDashboard: false
 };
 
 const demoDashboard = {
@@ -105,10 +112,20 @@ document.addEventListener("DOMContentLoaded", () => {
 function bindEvents() {
     document.getElementById("dateForm").addEventListener("submit", (event) => {
         event.preventDefault();
-        loadDashboard();
+        applyDateFilter();
     });
 
     bindDatePickers();
+
+    document.getElementById("filterButton")?.addEventListener("click", (event) => {
+        toggleDateFilter();
+        event.currentTarget.blur();
+    });
+
+    document.getElementById("refreshButton")?.addEventListener("click", (event) => {
+        loadDashboard();
+        event.currentTarget.blur();
+    });
 
     document.getElementById("compareButton").addEventListener("click", () => {
         state.compareEnabled = !state.compareEnabled;
@@ -184,6 +201,11 @@ function bindDatePickers() {
     document.querySelectorAll(".filters input[type='date']").forEach((input) => {
         const openPicker = () => openDatePicker(input);
         input.addEventListener("click", openPicker);
+        input.addEventListener("change", () => {
+            if (state.filterActive) {
+                scheduleDateFilter();
+            }
+        });
         input.closest("label")?.addEventListener("click", (event) => {
             if (event.target !== input) {
                 event.preventDefault();
@@ -411,6 +433,8 @@ function setDefaultDates() {
     if (defaultFrom && defaultTo) {
         document.getElementById("fromDate").value = defaultFrom;
         document.getElementById("toDate").value = defaultTo;
+        state.appliedFrom = defaultFrom;
+        state.appliedTo = defaultTo;
         return;
     }
 
@@ -419,6 +443,20 @@ function setDefaultDates() {
     from.setDate(to.getDate() - 30);
     document.getElementById("fromDate").value = toInputDate(from);
     document.getElementById("toDate").value = toInputDate(to);
+    state.appliedFrom = toInputDate(from);
+    state.appliedTo = toInputDate(to);
+}
+
+function getDefaultDateRange() {
+    const defaultFrom = document.body.dataset.defaultFrom;
+    const defaultTo = document.body.dataset.defaultTo;
+    if (defaultFrom && defaultTo) {
+        return { from: defaultFrom, to: defaultTo };
+    }
+    const to = new Date();
+    const from = new Date();
+    from.setDate(to.getDate() - 30);
+    return { from: toInputDate(from), to: toInputDate(to) };
 }
 
 function setLast30DayWindow() {
@@ -427,29 +465,80 @@ function setLast30DayWindow() {
     from.setDate(to.getDate() - 30);
     document.getElementById("fromDate").value = toInputDate(from);
     document.getElementById("toDate").value = toInputDate(to);
-    setStatus("Nastavuji poslednich 30 dni", state.usingDemoData);
+    applyDateFilter();
+}
+
+function toggleDateFilter() {
+    const from = document.getElementById("fromDate").value;
+    const to = document.getElementById("toDate").value;
+    const isSameAppliedRange = state.filterActive && from === state.appliedFrom && to === state.appliedTo;
+    if (isSameAppliedRange) {
+        clearDateFilter();
+        return;
+    }
+    applyDateFilter();
+}
+
+function clearDateFilter() {
+    document.getElementById("fromDate").value = "";
+    document.getElementById("toDate").value = "";
+    state.appliedFrom = "";
+    state.appliedTo = "";
+    state.filterActive = false;
+    syncFilterButton();
+    setStatus("Filtr vypnuty, nacitam vsechna data", state.usingDemoData);
+    loadDashboard();
+}
+
+function scheduleDateFilter() {
+    window.clearTimeout(state.filterTimer);
+    state.filterTimer = window.setTimeout(() => applyDateFilter(), 200);
+}
+
+function applyDateFilter() {
+    const from = document.getElementById("fromDate").value;
+    const to = document.getElementById("toDate").value;
+    if (from && to && from > to) {
+        setStatus("Datum od nesmi byt po datu do", true);
+        return;
+    }
+    state.appliedFrom = from;
+    state.appliedTo = to;
+    state.filterActive = true;
+    syncFilterButton();
+    setStatus(`Filtruji ${state.appliedFrom || "od zacatku"} - ${state.appliedTo || "do dnes"}`, state.usingDemoData);
     loadDashboard();
 }
 
 async function loadDashboard() {
-    state.dashboard = demoDashboard;
-    state.usingDemoData = true;
-    renderDashboard(state.dashboard);
-    setStatus("Demo data, nacitam API", true);
+    const requestId = ++state.dashboardRequestId;
+    if (state.dashboardAbortController) {
+        state.dashboardAbortController.abort();
+    }
+    state.dashboardAbortController = new AbortController();
+    state.loadingDashboard = true;
+    syncFilterButton();
+    const hadDashboard = Boolean(state.dashboard);
+    if (!hadDashboard) {
+        state.dashboard = demoDashboard;
+        state.usingDemoData = true;
+        renderDashboard(state.dashboard);
+    }
 
     const params = new URLSearchParams();
-    const from = document.getElementById("fromDate").value;
-    const to = document.getElementById("toDate").value;
+    const from = state.appliedFrom || document.getElementById("fromDate").value;
+    const to = state.appliedTo || document.getElementById("toDate").value;
     if (from) params.set("from", from);
     if (to) params.set("to", to);
     params.set("limit", "8");
+    setStatus(`Nacitam ${from || "od zacatku"} - ${to || "do dnes"}`, state.usingDemoData);
 
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 10_000);
+    const controller = state.dashboardAbortController;
+    const timeout = window.setTimeout(() => controller.abort(), 20_000);
 
     try {
         const endpoint = document.body.dataset.apiEndpoint || "/statistics/dashboard";
-        const response = await keycloak.authFetch(`${endpoint}?${params.toString()}`, {
+        const response = await fetch(`${endpoint}?${params.toString()}`, {
             headers: { Accept: "application/json" },
             signal: controller.signal
         });
@@ -457,17 +546,36 @@ async function loadDashboard() {
             throw new Error(`HTTP ${response.status}`);
         }
         const body = await response.json();
+        if (requestId !== state.dashboardRequestId) {
+            return;
+        }
         state.dashboard = normalizeDashboard(body.content);
         state.usingDemoData = false;
-        setStatus(`Aktualizovano ${new Date().toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" })}`, false);
+        setStatus(`Aktualizovano ${new Date().toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" })} (${from || "od zacatku"} - ${to || "do dnes"})`, false);
     } catch (error) {
+        if (requestId !== state.dashboardRequestId) {
+            return;
+        }
+        if (error.name === "AbortError") {
+            setStatus("Predchozi nacitani filtru bylo zruseno", state.usingDemoData);
+            return;
+        }
+        console.error("[Dashboard] API load failed:", error);
         state.dashboard = demoDashboard;
         state.usingDemoData = true;
         setStatus("Demo data, API neni dostupne", true);
     } finally {
         window.clearTimeout(timeout);
+        if (requestId === state.dashboardRequestId) {
+            state.loadingDashboard = false;
+            state.dashboardAbortController = null;
+            syncFilterButton();
+        }
     }
 
+    if (requestId !== state.dashboardRequestId) {
+        return;
+    }
     renderDashboard(state.dashboard);
     requestAnimationFrame(() => renderCharts(state.dashboard));
 }
@@ -1277,17 +1385,17 @@ function exportReportCsv(reportName, data) {
 
 function generateReportPdf(reportName, data) {
     const report = buildPrintableReport(reportName, data);
-    const printWindow = window.open("", "_blank", "width=980,height=720");
-    if (!printWindow) {
-        setStatus(`${reportName}: popup blocked, allow popups to generate PDF`, state.usingDemoData);
-        return;
-    }
-
-    printWindow.document.write(report.html);
-    printWindow.document.close();
-    printWindow.focus();
-    printWindow.print();
-    setStatus(`${reportName}: print dialog opened`, state.usingDemoData);
+    const pdf = buildPdfDocument(report.lines);
+    const blob = new Blob([pdf], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${slugify(reportName)}-${currentRangeSlug()}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setStatus(`${reportName}: PDF exported`, state.usingDemoData);
 }
 
 function buildPrintableReport(reportName, data) {
@@ -1312,9 +1420,27 @@ function buildPrintableReport(reportName, data) {
     const stationRows = busiestStations.map((station) => `
         <tr><td>${escapeHtml(station.stationName)}</td><td>${formatNumber.format(station.rideCount)}</td></tr>
     `).join("");
+    const lines = [
+        reportName,
+        `Bike Sharing Dashboard, ${from} to ${to}`,
+        "",
+        `Total rides: ${formatNumber.format(overview.totalRides)}`,
+        `Average duration: ${round(overview.averageRideDurationMinutes)} min`,
+        `Member rides: ${formatNumber.format(overview.memberRides)}`,
+        `Casual rides: ${formatNumber.format(overview.casualRides)}`,
+        `Classic bike rides: ${formatNumber.format(overview.classicBikeRides)}`,
+        `Electric bike rides: ${formatNumber.format(overview.electricBikeRides)}`,
+        "",
+        "Top routes",
+        ...routes.map((route, index) => `${index + 1}. ${route.startStation} -> ${route.endStation}: ${formatNumber.format(route.rideCount)} rides`),
+        "",
+        "Top active stations",
+        ...busiestStations.map((station, index) => `${index + 1}. ${station.stationName}: ${formatNumber.format(station.rideCount)} rides`)
+    ];
 
     return {
         rows,
+        lines,
         html: `<!doctype html>
             <html>
             <head>
@@ -1349,6 +1475,83 @@ function buildPrintableReport(reportName, data) {
             </body>
             </html>`
     };
+}
+
+function buildPdfDocument(lines) {
+    const pageWidth = 595;
+    const pageHeight = 842;
+    const marginLeft = 48;
+    const startY = 790;
+    const lineHeight = 16;
+    const wrappedLines = lines.flatMap((line) => wrapPdfLine(toPdfText(line), 78));
+    const content = [
+        "BT",
+        "/F1 18 Tf",
+        `${marginLeft} ${startY} Td`,
+        `(${pdfEscape(wrappedLines[0] || "Report")}) Tj`,
+        "/F1 11 Tf",
+        ...wrappedLines.slice(1, 45).flatMap((line) => [
+            `0 -${lineHeight} Td`,
+            `(${pdfEscape(line)}) Tj`
+        ]),
+        "ET"
+    ].join("\n");
+    const stream = `${content}\n`;
+    const objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>`,
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        `<< /Length ${stream.length} >>\nstream\n${stream}endstream`
+    ];
+    let pdf = "%PDF-1.4\n";
+    const offsets = [0];
+    objects.forEach((object, index) => {
+        offsets.push(pdf.length);
+        pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+    });
+    const xrefOffset = pdf.length;
+    pdf += `xref\n0 ${objects.length + 1}\n`;
+    pdf += "0000000000 65535 f \n";
+    offsets.slice(1).forEach((offset) => {
+        pdf += `${String(offset).padStart(10, "0")} 00000 n \n`;
+    });
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+    return pdf;
+}
+
+function wrapPdfLine(line, maxLength) {
+    if (!line) {
+        return [""];
+    }
+    const words = line.split(" ");
+    const rows = [];
+    let current = "";
+    words.forEach((word) => {
+        const next = current ? `${current} ${word}` : word;
+        if (next.length > maxLength && current) {
+            rows.push(current);
+            current = word;
+        } else {
+            current = next;
+        }
+    });
+    rows.push(current);
+    return rows;
+}
+
+function toPdfText(value) {
+    return String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\x20-\x7E]/g, "");
+}
+
+function pdfEscape(value) {
+    return String(value)
+        .replaceAll("\\", "\\\\")
+        .replaceAll("(", "\\(")
+        .replaceAll(")", "\\)");
 }
 
 function addReportTemplateDraft() {
@@ -1540,7 +1743,7 @@ function renderSettingsPage(data) {
     if (system) {
         system.innerHTML = [
             { title: "Current view", text: state.currentView },
-            { title: "Date range", text: `${document.getElementById("fromDate").value} to ${document.getElementById("toDate").value}` },
+            { title: "Applied date range", text: `${state.appliedFrom || document.getElementById("fromDate").value} to ${state.appliedTo || document.getElementById("toDate").value}` },
             { title: "Loaded records", text: `${data.dailyRides.length} daily, ${data.hourlyRides.length} hourly, ${data.routes.length} routes` },
             { title: "Browser storage", text: browserStorageSummary(settings) },
             { title: "Export format", text: settings.format.toUpperCase() },
@@ -1624,6 +1827,18 @@ function resetSettings() {
     document.body.classList.remove("compact-mode");
     syncCompareButton();
     syncSegmentedButtons();
+}
+
+function syncFilterButton() {
+    const button = document.getElementById("filterButton");
+    if (!button) {
+        return;
+    }
+    button.classList.toggle("active", state.filterActive);
+    button.classList.toggle("loading", state.loadingDashboard);
+    button.setAttribute("aria-pressed", String(state.filterActive));
+    button.disabled = state.loadingDashboard;
+    button.textContent = state.loadingDashboard ? "Nacitam..." : "Filtrovat";
 }
 
 function syncCompareButton() {

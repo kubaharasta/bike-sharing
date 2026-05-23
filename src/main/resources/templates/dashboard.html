@@ -111,12 +111,13 @@
                         <span>→</span>
                         <input id="toDate" type="date" name="to" th:value="${defaultTo}">
                     </label>
+                    <button class="filter-button" id="filterButton" type="button">Filtrovat</button>
                     <button class="compare-button" id="compareButton" type="button" aria-pressed="false">
                         <span class="compare-icon">⇄</span>
                         <span class="compare-label">Compare</span>
                         <span class="compare-caret">⌄</span>
                     </button>
-                    <button class="icon-button" type="submit" title="Obnovit data" aria-label="Obnovit data">↻</button>
+                    <button class="icon-button" id="refreshButton" type="button" title="Obnovit data" aria-label="Obnovit data">↻</button>
                     <div class="top-status">
                         <span class="status-dot"></span>
                         <span id="dataStatus">Nacitam data</span>

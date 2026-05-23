@@ -283,6 +283,7 @@ h3 {
 
 .filters label,
 .compare-button,
+.filter-button,
 .icon-button {
     display: inline-flex;
     align-items: center;
@@ -322,6 +323,7 @@ h3 {
 }
 
 .compare-button,
+.filter-button,
 .icon-button {
     cursor: pointer;
     font-size: 12px;
@@ -333,6 +335,25 @@ h3 {
     min-width: 108px;
     justify-content: center;
     padding: 0 12px;
+}
+
+.filter-button {
+    border-color: rgba(24, 216, 238, 0.58);
+    background: rgba(24, 216, 238, 0.12);
+    color: #e8fbff;
+    padding: 0 14px;
+}
+
+.filter-button.active {
+    border-color: rgba(54, 223, 154, 0.7);
+    background: rgba(54, 223, 154, 0.14);
+    color: #f1fff9;
+}
+
+.filter-button.loading,
+.filter-button:disabled {
+    cursor: progress;
+    opacity: 0.72;
 }
 
 .compare-icon {
@@ -371,6 +392,7 @@ h3 {
 }
 
 .compare-button:hover,
+.filter-button:hover,
 .icon-button:hover,
 .filters label:focus-within {
     border-color: rgba(24, 216, 238, 0.55);
