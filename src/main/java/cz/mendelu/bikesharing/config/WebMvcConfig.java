@@ -15,6 +15,17 @@ public class WebMvcConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(userSyncInterceptor)
                 .addPathPatterns("/**")
-                .excludePathPatterns("/login", "/", "/styles.css", "/app.js", "/keycloak-auth.js");
+                .excludePathPatterns(
+                        "/login",
+                        "/",
+                        "/styles.css",
+                        "/app.js",
+                        "/keycloak-auth.js",
+                        "/favicon.ico",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html",
+                        "/v3/api-docs/**",
+                        "/api-docs/**"
+                );
     }
 }

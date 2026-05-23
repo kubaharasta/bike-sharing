@@ -16,4 +16,6 @@ public class Principal {
     private String firstName; // given_name
     private String lastName; // family_name
     private List<String> roles;
+
+    PricingPlan pricingPlan;
 }

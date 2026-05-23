@@ -1,0 +1,30 @@
+package cz.mendelu.bikesharing.config;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+import java.util.List;
+
+@AllArgsConstructor
+@Getter
+enum PricingPlan {
+    FREE(10),
+    BASIC(1000),
+    PRO(10000);
+
+    private final int rateLimit;
+
+    static PricingPlan forRoles(List<String> roles) {
+        if (roles == null || roles.isEmpty()) {
+            return FREE;
+        }
+
+        if (roles.contains("ADMIN")) {
+            return PRO;
+        } else if (roles.contains("USER")) {
+            return BASIC;
+        } else {
+            return FREE;
+        }
+    }
+}

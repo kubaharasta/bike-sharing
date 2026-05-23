@@ -13,7 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import static cz.mendelu.bikesharing.config.OpenApiConfig.BEARER_AUTH;
+import static cz.mendelu.bikesharing.config.OpenApiConfig.OAUTH_SCHEME_NAME;
 
 @RestController
 @RequestMapping("/stations")
@@ -72,7 +72,7 @@ public class StationController {
     @Operation(
             summary = "Create a station",
             description = "Creates a new bike-sharing station and returns the created resource.",
-            security = @SecurityRequirement(name = BEARER_AUTH)
+            security = @SecurityRequirement(name = OAUTH_SCHEME_NAME)
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Station created successfully"),
@@ -93,7 +93,7 @@ public class StationController {
     @Operation(
             summary = "Update a station",
             description = "Updates an existing station by its ID and returns the updated resource.",
-            security = @SecurityRequirement(name = BEARER_AUTH)
+            security = @SecurityRequirement(name = OAUTH_SCHEME_NAME)
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "202", description = "Station updated successfully"),
@@ -117,7 +117,7 @@ public class StationController {
     @Operation(
             summary = "Delete a station",
             description = "Deletes an existing station by its ID.",
-            security = @SecurityRequirement(name = BEARER_AUTH)
+            security = @SecurityRequirement(name = OAUTH_SCHEME_NAME)
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Station deleted successfully"),

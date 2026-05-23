@@ -28,6 +28,8 @@ public class PrincipalFactory {
             }
         }
 
+        PricingPlan plan = PricingPlan.forRoles(roles);
+
         return new Principal(
                 jwt.getSubject(),
                 jwt.getClaimAsString("preferred_username"),
@@ -35,7 +37,8 @@ public class PrincipalFactory {
                 jwt.getClaimAsString("name"),
                 jwt.getClaimAsString("given_name"),
                 jwt.getClaimAsString("family_name"),
-                roles
+                roles,
+                plan
         );
     }
 }
