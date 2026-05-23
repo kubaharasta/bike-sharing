@@ -12,6 +12,9 @@ public interface RideRepository extends JpaRepository<Ride, Long> {
     @EntityGraph(attributePaths = {"startStation", "endStation"})
     List<Ride> findAll();
 
-    @EntityGraph(attributePaths = {"startStation", "endStation"})
+    @EntityGraph(attributePaths = {"startStation", "endStation", "user"})
     List<Ride> findByStartedAtGreaterThanEqualAndStartedAtLessThan(Date from, Date to);
+
+    @EntityGraph(attributePaths = {"startStation", "endStation", "user"})
+    List<Ride> findTop5000ByStartedAtGreaterThanEqualAndStartedAtLessThanOrderByStartedAtDesc(Date from, Date to);
 }

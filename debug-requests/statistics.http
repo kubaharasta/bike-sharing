@@ -5,7 +5,7 @@ Accept: application/json
 ###
 
 ### GET statistics filtered by date
-GET http://localhost:8091/statistics?from=2026-05-01&to=2026-05-31
+GET http://localhost:8091/statistics?from=2026-04-01&to=2026-04-10
 Accept: application/json
 
 ###

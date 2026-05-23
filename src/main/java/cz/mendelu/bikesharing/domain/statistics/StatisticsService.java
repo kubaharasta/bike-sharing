@@ -34,7 +34,6 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import static java.util.stream.Collectors.averagingDouble;
 import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
 
@@ -261,29 +260,39 @@ public class StatisticsService {
     }
 
     public List<HeatmapStatistic> getHeatmapStatistics(LocalDate from, LocalDate to) {
-        return getRidesInPeriod(from, to)
-                .stream()
-                .collect(groupingBy(this::heatmapKey, counting()))
-                .entrySet()
-                .stream()
-                .sorted(Map.Entry.<HeatmapKey, Long>comparingByKey())
-                .map(entry -> new HeatmapStatistic(
-                        entry.getKey().dayOfWeek().name(),
-                        entry.getKey().hour(),
-                        entry.getValue()
-                ))
-                .toList();
+        Date fromDate = toStartDate(from);
+        Date toDate = toExclusiveEndDate(to);
+        
+        return jdbcTemplate.query("""
+                select extract(isodow from started_at)::int as weekday, 
+                       extract(hour from started_at)::int as ride_hour, 
+                       count(*) as ride_count
+                from ride
+                where started_at >= ? and started_at < ?
+                group by weekday, ride_hour
+                order by weekday, ride_hour
+                """, (rs, rowNum) -> new HeatmapStatistic(
+                DayOfWeek.of(rs.getInt("weekday")).name(),
+                rs.getInt("ride_hour"),
+                rs.getLong("ride_count")
+        ), fromDate, toDate);
     }
 
     public List<DurationByHourStatistic> getDurationByHourStatistics(LocalDate from, LocalDate to) {
-        return getRidesInPeriod(from, to)
-                .stream()
-                .collect(groupingBy(this::rideHour, averagingDouble(this::durationMinutes)))
-                .entrySet()
-                .stream()
-                .sorted(Map.Entry.comparingByKey())
-                .map(entry -> new DurationByHourStatistic(entry.getKey(), entry.getValue()))
-                .toList();
+        Date fromDate = toStartDate(from);
+        Date toDate = toExclusiveEndDate(to);
+
+        return jdbcTemplate.query("""
+                select extract(hour from started_at)::int as ride_hour, 
+                       coalesce(avg(extract(epoch from (ended_at - started_at)) / 60.0), 0) as average_duration
+                from ride
+                where started_at >= ? and started_at < ?
+                group by ride_hour
+                order by ride_hour
+                """, (rs, rowNum) -> new DurationByHourStatistic(
+                rs.getInt("ride_hour"),
+                rs.getDouble("average_duration")
+        ), fromDate, toDate);
     }
 
     public DashboardStatistics getDashboardStatistics(LocalDate from, LocalDate to, int limit) {
@@ -309,7 +318,9 @@ public class StatisticsService {
         Date fromDate = toStartDate(from);
         Date toDate = toExclusiveEndDate(to);
 
-        return rideRepository.findByStartedAtGreaterThanEqualAndStartedAtLessThan(fromDate, toDate);
+        // return rideRepository.findByStartedAtGreaterThanEqualAndStartedAtLessThan(fromDate, toDate);
+        // only top 5000 newest rides to prevent timeouts
+        return rideRepository.findTop5000ByStartedAtGreaterThanEqualAndStartedAtLessThanOrderByStartedAtDesc(fromDate, toDate);
     }
 
     private Statistics getDashboardOverview(Date fromDate, Date toDate) {
