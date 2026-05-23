@@ -41,3 +41,4 @@ out/
 
 ### CSV data ###
 *.csv
+!src/test/resources/csv-data/*.csv
