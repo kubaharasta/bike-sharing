@@ -3,7 +3,8 @@ const state = {
     usingDemoData: false,
     compareEnabled: false,
     dailyMode: "daily",
-    currentView: "overview"
+    currentView: "overview",
+    reportTemplates: []
 };
 
 const demoDashboard = {
@@ -107,6 +108,8 @@ function bindEvents() {
         loadDashboard();
     });
 
+    bindDatePickers();
+
     document.getElementById("compareButton").addEventListener("click", () => {
         state.compareEnabled = !state.compareEnabled;
         updateSetting("compare", state.compareEnabled);
@@ -143,6 +146,29 @@ function bindEvents() {
         });
     });
 
+    bindPageActionChips();
+
+    const ridesLast30DaysButton = document.getElementById("ridesLast30DaysButton");
+    if (ridesLast30DaysButton) {
+        ridesLast30DaysButton.addEventListener("click", () => {
+            setLast30DayWindow();
+        });
+    }
+
+    const routesOriginDestinationButton = document.getElementById("routesOriginDestinationButton");
+    if (routesOriginDestinationButton) {
+        routesOriginDestinationButton.addEventListener("click", () => {
+            focusOriginDestinationMatrix();
+        });
+    }
+
+    const stationsTopActiveButton = document.getElementById("stationsTopActiveButton");
+    if (stationsTopActiveButton) {
+        stationsTopActiveButton.addEventListener("click", () => {
+            focusTopActiveStations();
+        });
+    }
+
     bindLinklikeActions();
 
     window.addEventListener("resize", debounce(() => {
@@ -152,6 +178,47 @@ function bindEvents() {
     }, 150));
 
     bindSettings();
+}
+
+function bindDatePickers() {
+    document.querySelectorAll(".filters input[type='date']").forEach((input) => {
+        const openPicker = () => openDatePicker(input);
+        input.addEventListener("click", openPicker);
+        input.closest("label")?.addEventListener("click", (event) => {
+            if (event.target !== input) {
+                event.preventDefault();
+                input.focus();
+                openPicker();
+            }
+        });
+    });
+}
+
+function openDatePicker(input) {
+    if (typeof input.showPicker === "function") {
+        try {
+            input.showPicker();
+            return;
+        } catch (error) {
+            // Some browsers only allow showPicker during direct user activation.
+        }
+    }
+    input.focus();
+}
+
+function bindPageActionChips() {
+    document.querySelectorAll(".page-actions .status-chip:not(button)").forEach((control) => {
+        control.classList.add("action-chip");
+        control.setAttribute("role", "button");
+        control.setAttribute("tabindex", "0");
+        control.addEventListener("click", () => handleLinklikeAction(control));
+        control.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                handleLinklikeAction(control);
+            }
+        });
+    });
 }
 
 function bindLinklikeActions() {
@@ -172,9 +239,13 @@ function handleLinklikeAction(control) {
     const action = control.textContent.trim().toLowerCase();
     const panelTitle = control.closest(".panel")?.querySelector("h3")?.textContent?.trim() || "";
 
-    if (action === "view all" || action === "compare routes") {
+    if (action === "view all") {
         setView("routes");
         setStatus("Routes opened", state.usingDemoData);
+        return;
+    }
+    if (action === "compare routes") {
+        focusPanel(".route-ranking-panel", "Top route comparison focused");
         return;
     }
     if (action === "live" || action === "updated live") {
@@ -183,29 +254,75 @@ function handleLinklikeAction(control) {
         return;
     }
     if (action === "how to read") {
-        setStatus(`${panelTitle}: darker cells mean lower demand, bright cells mean higher demand`, state.usingDemoData);
+        if (panelTitle.toLowerCase() === "route matrix") {
+            focusOriginDestinationMatrix();
+            setStatus("Route matrix: rows are origins, columns are destinations, brighter cells mean more rides", state.usingDemoData);
+            return;
+        }
+        focusPanel(".heatmap-panel", `${panelTitle}: darker cells mean lower demand, bright cells mean higher demand`);
+        return;
+    }
+    if (action === "peak hour") {
+        focusPanel(".rides-hourly-panel", "Peak hour chart focused");
+        return;
+    }
+    if (action === "members, casual, bike types") {
+        focusPanel(".users-table-panel", "Segment details focused");
+        return;
+    }
+    if (action === "operational reports") {
+        focusPanel(".report-builder-panel", "Report builder focused");
+        return;
+    }
+    if (action === "pdf / csv ready") {
+        focusPanel(".reports-table-panel", "Generated reports focused");
+        return;
+    }
+    if (action === "local preferences") {
+        focusPanel(".settings-panel", "Local preferences focused");
+        return;
+    }
+    if (action === "live demand") {
+        focusPanel(".rides-main-chart", "Live demand chart focused");
+        return;
+    }
+    if (action === "network healthy") {
+        focusPanel(".station-map-panel", "Station network map focused");
+        return;
+    }
+    if (action === "top corridors") {
+        focusPanel(".route-flow-panel", "Top route corridors focused");
+        return;
+    }
+    if (action === "segment mix") {
+        focusPanel(".segment-panel", "Segment mix focused");
         return;
     }
     if (action === "export csv" || action === "export") {
-        setStatus(`${panelTitle}: CSV export prepared`, state.usingDemoData);
+        exportPanelCsv(panelTitle);
         return;
     }
     if (action === "download all") {
-        setStatus("All report downloads prepared", state.usingDemoData);
+        downloadAllReports();
         return;
     }
     if (action === "new template") {
-        setStatus("New report template draft prepared", state.usingDemoData);
+        addReportTemplateDraft();
         return;
     }
-    if (action === "view cohorts" || action === "fleet mix") {
+    if (action === "view cohorts") {
         setView("users");
-        setStatus(`${panelTitle || "Users"} opened`, state.usingDemoData);
+        requestAnimationFrame(() => focusPanel("#usersPageSegments", "User cohorts focused"));
+        return;
+    }
+    if (action === "fleet mix") {
+        setView("users");
+        requestAnimationFrame(() => focusPanel("#bikePageSegments", "Fleet mix focused"));
         return;
     }
     if (action === "forecast ready") {
-        setAnalyticsTab("trend");
-        setStatus("Forecast trend panel focused", state.usingDemoData);
+        setView("analytics");
+        requestAnimationFrame(() => focusPanel(".analytics-trend-panel", "Forecast trend panel focused"));
         return;
     }
     if (control.id === "settingsApiState") {
@@ -265,6 +382,29 @@ function setAnalyticsTab(tab) {
     }
 }
 
+function focusPanel(selector, message) {
+    const element = document.querySelector(selector);
+    const panel = element?.classList.contains("panel") ? element : element?.closest(".panel");
+    const target = panel || element;
+    if (!target) {
+        setStatus(message, state.usingDemoData);
+        return;
+    }
+    target.classList.remove("analytics-focus");
+    void target.offsetWidth;
+    target.classList.add("analytics-focus");
+    target.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    setStatus(message, state.usingDemoData);
+}
+
+function focusOriginDestinationMatrix() {
+    focusPanel(".route-matrix-panel", "Origin to destination matrix focused");
+}
+
+function focusTopActiveStations() {
+    focusPanel(".station-ranking-panel", "Top active stations focused");
+}
+
 function setDefaultDates() {
     const defaultFrom = document.body.dataset.defaultFrom;
     const defaultTo = document.body.dataset.defaultTo;
@@ -279,6 +419,16 @@ function setDefaultDates() {
     from.setDate(to.getDate() - 30);
     document.getElementById("fromDate").value = toInputDate(from);
     document.getElementById("toDate").value = toInputDate(to);
+}
+
+function setLast30DayWindow() {
+    const to = new Date();
+    const from = new Date();
+    from.setDate(to.getDate() - 30);
+    document.getElementById("fromDate").value = toInputDate(from);
+    document.getElementById("toDate").value = toInputDate(to);
+    setStatus("Nastavuji poslednich 30 dni", state.usingDemoData);
+    loadDashboard();
 }
 
 async function loadDashboard() {
@@ -651,6 +801,23 @@ function renderRecentRides(data) {
     `;
 }
 
+function makeRecentRideRows(data) {
+    const routes = data.routes.length ? data.routes : demoDashboard.routes;
+    return routes.slice(0, 6).map((route, index) => {
+        const duration = Math.max(8, Math.round(data.overview.averageRideDurationMinutes + Math.sin(index) * 7));
+        const hour = (7 + index * 2) % 24;
+        const type = index % 3 === 0 ? "Electric" : "Classic";
+        const user = index % 2 === 0 ? "Member" : "Casual";
+        return {
+            route: `${route.startStation} -> ${route.endStation}`,
+            time: `${String(hour).padStart(2, "0")}:${index % 2 ? "35" : "10"}`,
+            duration,
+            type,
+            user
+        };
+    });
+}
+
 function renderStationsPage(data) {
     const stations = data.stations || {};
     const busiest = stations.busiestStations?.length ? stations.busiestStations : demoDashboard.stations.busiestStations;
@@ -979,6 +1146,63 @@ function makeDurationByHour(data) {
     }));
 }
 
+function exportPanelCsv(panelTitle) {
+    const data = state.dashboard || demoDashboard;
+    const title = String(panelTitle || "").toLowerCase();
+
+    if (title.includes("recent rides") || state.currentView === "rides") {
+        exportRidesCsv(data);
+        return;
+    }
+    if (title.includes("segment")) {
+        exportRowsAsCsv("segment-details", [
+            ["Segment", "Group", "Rides", "Share percent", "Avg duration minutes"],
+            ...[
+                ...data.userTypes.map((item) => [humanize(item.userType), "User", item.rideCount, round(item.percentage), round(item.averageRideDurationMinutes)]),
+                ...data.bikeTypes.map((item) => [humanize(item.bikeType), "Bike", item.rideCount, round(item.percentage), round(item.averageRideDurationMinutes)])
+            ]
+        ]);
+        return;
+    }
+
+    exportRidesCsv(data);
+}
+
+function exportRidesCsv(data) {
+    const rows = [
+        ["Section", "Date", "Hour", "Route", "Rides", "Duration minutes", "Bike", "User"],
+        ...data.dailyRides.map((item) => ["Daily rides", item.date, "", "", item.rideCount, "", "", ""]),
+        ...data.hourlyRides.map((item) => ["Hourly demand", "", `${String(item.hour).padStart(2, "0")}:00`, "", item.rideCount, "", "", ""]),
+        ...makeRecentRideRows(data).map((item) => ["Recent rides", "", item.time, item.route, "", item.duration, item.type, item.user])
+    ];
+    exportRowsAsCsv(`rides-${currentRangeSlug()}`, rows);
+}
+
+function exportRowsAsCsv(filename, rows) {
+    const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.download = `${filename}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setStatus(`${filename}.csv exported`, state.usingDemoData);
+}
+
+function csvCell(value) {
+    const text = String(value ?? "");
+    return `"${text.replaceAll('"', '""')}"`;
+}
+
+function currentRangeSlug() {
+    const from = document.getElementById("fromDate").value || "from";
+    const to = document.getElementById("toDate").value || "to";
+    return `${from}_to_${to}`;
+}
+
 function renderReportsPage(data) {
     const overview = data.overview;
     const totalReports = 4;
@@ -1003,13 +1227,13 @@ function renderReportsPage(data) {
         </article>
     `).join("");
 
-    renderReportCards();
+    renderReportCards(data);
     renderReportSchedule();
     renderReportSummary(data);
     renderRecentReports(data);
 }
 
-function renderReportCards() {
+function renderReportCards(data) {
     const reports = [
         { icon: "▦", title: "Executive overview", text: "KPIs, trend chart, busiest stations and top routes.", action: "Generate PDF" },
         { icon: "↗", title: "Ride operations", text: "Daily rides, hourly demand and recent ride activity.", action: "Export CSV" },
@@ -1017,7 +1241,9 @@ function renderReportCards() {
         { icon: "♙", title: "Users and fleet", text: "User segments, bike type mix and duration profile.", action: "Export CSV" }
     ];
 
-    document.getElementById("reportCards").innerHTML = reports.map((report) => `
+    const visibleReports = reports.concat(state.reportTemplates);
+
+    document.getElementById("reportCards").innerHTML = visibleReports.map((report) => `
         <div class="report-card">
             <span class="report-card-icon">${report.icon}</span>
             <strong>${escapeHtml(report.title)}</strong>
@@ -1028,9 +1254,127 @@ function renderReportCards() {
 
     document.querySelectorAll("[data-report]").forEach((button) => {
         button.addEventListener("click", () => {
-            setStatus(`${button.dataset.report}: prepared`, state.usingDemoData);
+            if (button.textContent.trim().toLowerCase().includes("csv")) {
+                exportReportCsv(button.dataset.report, data);
+                return;
+            }
+            generateReportPdf(button.dataset.report, data);
         });
     });
+}
+
+function exportReportCsv(reportName, data) {
+    if (reportName === "Users and fleet") {
+        exportRowsAsCsv(`users-and-fleet-${currentRangeSlug()}`, [
+            ["Segment", "Group", "Rides", "Share percent", "Avg duration minutes"],
+            ...data.userTypes.map((item) => [humanize(item.userType), "User", item.rideCount, round(item.percentage), round(item.averageRideDurationMinutes)]),
+            ...data.bikeTypes.map((item) => [humanize(item.bikeType), "Bike", item.rideCount, round(item.percentage), round(item.averageRideDurationMinutes)])
+        ]);
+        return;
+    }
+    exportRidesCsv(data);
+}
+
+function generateReportPdf(reportName, data) {
+    const report = buildPrintableReport(reportName, data);
+    const printWindow = window.open("", "_blank", "width=980,height=720");
+    if (!printWindow) {
+        setStatus(`${reportName}: popup blocked, allow popups to generate PDF`, state.usingDemoData);
+        return;
+    }
+
+    printWindow.document.write(report.html);
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+    setStatus(`${reportName}: print dialog opened`, state.usingDemoData);
+}
+
+function buildPrintableReport(reportName, data) {
+    const from = document.getElementById("fromDate").value || "";
+    const to = document.getElementById("toDate").value || "";
+    const overview = data.overview;
+    const routes = data.routes.slice(0, 8);
+    const busiestStations = (data.stations.busiestStations || data.stations.topStartStations || []).slice(0, 8);
+    const rows = [
+        ["Metric", "Value"],
+        ["Date range", `${from} to ${to}`],
+        ["Total rides", overview.totalRides],
+        ["Average duration minutes", round(overview.averageRideDurationMinutes)],
+        ["Member rides", overview.memberRides],
+        ["Casual rides", overview.casualRides],
+        ["Classic bike rides", overview.classicBikeRides],
+        ["Electric bike rides", overview.electricBikeRides]
+    ];
+    const routeRows = routes.map((route) => `
+        <tr><td>${escapeHtml(route.startStation)}</td><td>${escapeHtml(route.endStation)}</td><td>${formatNumber.format(route.rideCount)}</td></tr>
+    `).join("");
+    const stationRows = busiestStations.map((station) => `
+        <tr><td>${escapeHtml(station.stationName)}</td><td>${formatNumber.format(station.rideCount)}</td></tr>
+    `).join("");
+
+    return {
+        rows,
+        html: `<!doctype html>
+            <html>
+            <head>
+                <meta charset="utf-8">
+                <title>${escapeHtml(reportName)}</title>
+                <style>
+                    body { font-family: Arial, sans-serif; color: #111827; margin: 32px; }
+                    h1 { margin: 0 0 6px; font-size: 28px; }
+                    p { margin: 0 0 22px; color: #4b5563; }
+                    table { width: 100%; border-collapse: collapse; margin: 18px 0 28px; }
+                    th, td { border-bottom: 1px solid #d1d5db; padding: 9px 8px; text-align: left; }
+                    th { background: #f3f4f6; font-size: 12px; text-transform: uppercase; }
+                    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 22px 0; }
+                    .card { border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; }
+                    .card strong { display: block; font-size: 12px; color: #4b5563; }
+                    .card span { display: block; margin-top: 6px; font-size: 20px; font-weight: 700; }
+                </style>
+            </head>
+            <body>
+                <h1>${escapeHtml(reportName)}</h1>
+                <p>Bike Sharing Dashboard, ${escapeHtml(from)} to ${escapeHtml(to)}</p>
+                <div class="grid">
+                    <div class="card"><strong>Total rides</strong><span>${formatNumber.format(overview.totalRides)}</span></div>
+                    <div class="card"><strong>Avg duration</strong><span>${round(overview.averageRideDurationMinutes)} min</span></div>
+                    <div class="card"><strong>Members</strong><span>${formatNumber.format(overview.memberRides)}</span></div>
+                    <div class="card"><strong>Casual</strong><span>${formatNumber.format(overview.casualRides)}</span></div>
+                </div>
+                <h2>Top routes</h2>
+                <table><thead><tr><th>Origin</th><th>Destination</th><th>Rides</th></tr></thead><tbody>${routeRows}</tbody></table>
+                <h2>Top active stations</h2>
+                <table><thead><tr><th>Station</th><th>Rides</th></tr></thead><tbody>${stationRows}</tbody></table>
+            </body>
+            </html>`
+    };
+}
+
+function addReportTemplateDraft() {
+    const draftNumber = state.reportTemplates.length + 1;
+    state.reportTemplates.push({
+        icon: "â–¤",
+        title: `Custom template ${draftNumber}`,
+        text: "Current range KPIs, routes and station activity.",
+        action: "Generate PDF"
+    });
+    renderReportsPage(state.dashboard || demoDashboard);
+    setStatus(`Custom template ${draftNumber} added`, state.usingDemoData);
+}
+
+function downloadAllReports() {
+    const data = state.dashboard || demoDashboard;
+    exportRidesCsv(data);
+    window.setTimeout(() => exportReportCsv("Users and fleet", data), 150);
+    setStatus("CSV report downloads started", state.usingDemoData);
+}
+
+function slugify(value) {
+    return String(value || "report")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "report";
 }
 
 function renderReportSchedule() {
@@ -1108,7 +1452,8 @@ function bindSettings() {
     const peakAlert = document.getElementById("peakAlertSetting");
     const stationAlert = document.getElementById("stationAlertSetting");
     const resetButton = document.getElementById("resetSettingsButton");
-    if (!compact || !compare || !trend || !format || !demo || !peakAlert || !stationAlert || !resetButton) {
+    const savedInBrowserButton = document.getElementById("savedInBrowserButton");
+    if (!compact || !compare || !trend || !format || !demo || !peakAlert || !stationAlert || !resetButton || !savedInBrowserButton) {
         return;
     }
 
@@ -1158,6 +1503,9 @@ function bindSettings() {
         updateSetting("stationAlert", stationAlert.checked);
         setStatus("Settings saved: station alerts", state.usingDemoData);
     });
+    savedInBrowserButton.addEventListener("click", () => {
+        focusSavedBrowserSettings();
+    });
     resetButton.addEventListener("click", () => {
         resetSettings();
         compact.checked = false;
@@ -1194,10 +1542,34 @@ function renderSettingsPage(data) {
             { title: "Current view", text: state.currentView },
             { title: "Date range", text: `${document.getElementById("fromDate").value} to ${document.getElementById("toDate").value}` },
             { title: "Loaded records", text: `${data.dailyRides.length} daily, ${data.hourlyRides.length} hourly, ${data.routes.length} routes` },
+            { title: "Browser storage", text: browserStorageSummary(settings) },
             { title: "Export format", text: settings.format.toUpperCase() },
             { title: "Alerts", text: `${settings.peakAlert ? "Peak demand on" : "Peak demand off"}, ${settings.stationAlert ? "station alerts on" : "station alerts off"}` }
         ].map((item) => settingInfo(item.title, item.text)).join("");
     }
+}
+
+function browserStorageSummary(settings) {
+    return [
+        settings.compact ? "compact panels" : "regular panels",
+        settings.compare ? "compare on" : "compare off",
+        settings.trend ? "trend chart" : "daily chart",
+        settings.demo ? "demo fallback on" : "demo fallback off"
+    ].join(", ");
+}
+
+function focusSavedBrowserSettings() {
+    renderSettingsPage(state.dashboard || demoDashboard);
+    const systemInfo = document.getElementById("settingsSystemInfo");
+    const systemPanel = systemInfo?.closest(".settings-panel");
+    if (!systemPanel) {
+        return;
+    }
+    systemPanel.classList.remove("analytics-focus");
+    void systemPanel.offsetWidth;
+    systemPanel.classList.add("analytics-focus");
+    systemPanel.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    setStatus("Browser preferences shown in System info", state.usingDemoData);
 }
 
 function settingInfo(title, text) {
