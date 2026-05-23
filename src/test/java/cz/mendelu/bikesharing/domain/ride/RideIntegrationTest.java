@@ -2,11 +2,13 @@ package cz.mendelu.bikesharing.domain.ride;
 
 import cz.mendelu.bikesharing.enums.BikeType;
 import cz.mendelu.bikesharing.enums.UserType;
+import cz.mendelu.bikesharing.utils.AuthHelper;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
@@ -32,17 +34,18 @@ public class RideIntegrationTest {
     @LocalServerPort
     private int port;
 
+    @Autowired
+    private AuthHelper auth;
+
     @BeforeEach
     public void configureRestAssured() {
-        RestAssured.reset();
         RestAssured.baseURI = BASE_URI;
         RestAssured.port = port;
     }
 
     @Test
     public void testGetAllRides() {
-        given()
-        .when()
+        when()
                 .get("/rides")
         .then()
                 .statusCode(200)
@@ -74,9 +77,11 @@ public class RideIntegrationTest {
 
     @Test
     public void testCreateRide() {
+        var token = auth.login("admin-user");
         var newRide = new RideRequest("RIDE-NEW", BikeType.ELECTRIC_BIKE, new Date(), new Date(), UserType.CASUAL, 1L, 2L, 49.0, 16.0, 49.1, 16.1);
 
         int id = given()
+                .auth().oauth2(token)
                 .contentType(ContentType.JSON)
                 .body(newRide)
         .when()
@@ -96,10 +101,26 @@ public class RideIntegrationTest {
     }
 
     @Test
+    public void testCreateRide_Unauthorized() {
+        // POST without token should return 401
+        var newRide = new RideRequest("RIDE-NEW", BikeType.ELECTRIC_BIKE, new Date(), new Date(), UserType.CASUAL, 1L, 2L, 49.0, 16.0, 49.1, 16.1);
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(newRide)
+        .when()
+                .post("/rides")
+        .then()
+                .statusCode(401);
+    }
+
+    @Test
     public void testCreateRide_StationNotFound() {
+        var token = auth.login("admin-user");
         var newRide = new RideRequest("RIDE-NEW", BikeType.ELECTRIC_BIKE, new Date(), new Date(), UserType.CASUAL, 999L, 2L, 49.0, 16.0, 49.1, 16.1);
 
         given()
+                .auth().oauth2(token)
                 .contentType(ContentType.JSON)
                 .body(newRide)
         .when()
@@ -110,9 +131,11 @@ public class RideIntegrationTest {
 
     @Test
     public void testUpdateRide() {
+        var token = auth.login("admin-user");
         var updatedRide = new RideRequest("RIDE-001-UPDATED", BikeType.CLASSIC_BIKE, new Date(), new Date(), UserType.MEMBER, 2L, 1L, 49.0, 16.0, 49.1, 16.1);
 
         given()
+                .auth().oauth2(token)
                 .contentType(ContentType.JSON)
                 .body(updatedRide)
         .when()
@@ -131,9 +154,11 @@ public class RideIntegrationTest {
 
     @Test
     public void testUpdateRide_NotFound() {
+        var token = auth.login("admin-user");
         var updatedRide = new RideRequest("RIDE-001-UPDATED", BikeType.CLASSIC_BIKE, new Date(), new Date(), UserType.MEMBER, 2L, 1L, 49.0, 16.0, 49.1, 16.1);
 
         given()
+                .auth().oauth2(token)
                 .contentType(ContentType.JSON)
                 .body(updatedRide)
         .when()
@@ -144,7 +169,10 @@ public class RideIntegrationTest {
 
     @Test
     public void testDeleteRide() {
+        var token = auth.login("admin-user");
+
         given()
+                .auth().oauth2(token)
         .when()
                 .delete("/rides/1")
         .then()

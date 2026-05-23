@@ -3,10 +3,10 @@ package cz.mendelu.bikesharing.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.GrantedAuthority;
@@ -29,7 +29,7 @@ import java.util.stream.Stream;
 
 @Configuration
 @EnableWebSecurity
-@Profile("!test")
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Value("${keycloak.client-id}")
@@ -63,7 +63,7 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.ignoringRequestMatchers("/**"))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/login", "/styles.css", "/app.js", "/keycloak-auth.js", "/favicon.ico").permitAll()
+                .requestMatchers("/", "/login", "/styles.css", "/app.js", "/keycloak-auth.js", "/favicon.ico", "/error").permitAll()
                 .requestMatchers("/swagger", "/swagger/**", "/swagger-ui/**", "/api-docs/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/rides/**", "/stations/**", "/statistics/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/rides/**", "/stations/**").hasRole("ADMIN")

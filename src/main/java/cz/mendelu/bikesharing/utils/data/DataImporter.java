@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
+import org.springframework.context.annotation.Profile;
 
 import java.io.InputStreamReader;
 import java.text.SimpleDateFormat;
@@ -19,6 +20,7 @@ import java.util.*;
 
 @Service
 @Slf4j
+@Profile("!test")
 public class DataImporter {
 
     private final RideService rideService;
