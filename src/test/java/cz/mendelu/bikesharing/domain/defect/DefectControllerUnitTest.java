@@ -3,6 +3,10 @@ package cz.mendelu.bikesharing.domain.defect;
 import cz.mendelu.bikesharing.domain.ride.Ride;
 import cz.mendelu.bikesharing.domain.ride.RideService;
 import cz.mendelu.bikesharing.utils.exceptions.NotFoundException;
+
+import org.springframework.security.oauth2.jwt.Jwt;
+import cz.mendelu.bikesharing.domain.user.BikeUser;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -14,6 +18,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 public class DefectControllerUnitTest {
+
+    private Jwt mockJwt() {
+        Jwt jwt = mock(Jwt.class);
+        when(jwt.getSubject()).thenReturn("user-123");
+        return jwt;
+    }
+
 
     @Test
     public void testGetAllDefects_ReturnsMappedDefects() {
@@ -39,7 +50,7 @@ public class DefectControllerUnitTest {
         DefectController controller = new DefectController(defectService, mock(RideService.class));
 
         // when
-        controller.fixDefect(1L);
+        controller.fixDefect(1L, mockJwt());
 
         // then
         verify(defectService).fixDefect(defect);
@@ -53,12 +64,15 @@ public class DefectControllerUnitTest {
         DefectController controller = new DefectController(defectService, mock(RideService.class));
 
         // when + then
-        assertThrows(NotFoundException.class, () -> controller.deleteDefect(404L));
+        assertThrows(NotFoundException.class, () -> controller.deleteDefect(404L, mockJwt()));
     }
 
     private Defect defect(Long id) {
+        BikeUser user = new BikeUser();
+        user.setKeycloakId("user-123");
         Ride ride = new Ride();
         ride.setId(10L);
+        ride.setUser(user);
 
         Defect defect = new Defect();
         defect.setId(id);

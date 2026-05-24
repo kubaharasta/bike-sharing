@@ -48,9 +48,9 @@ public class UserIntegrationTest {
                 .then()
                 .statusCode(200)
                 .body("items.size()", greaterThanOrEqualTo(2))
-                .body("items.firstName", hasItems("Ivo", "Marie"))
-                .body("items.lastName", hasItems("Novak", "Novakova"))
-                .body("items.email", hasItems("ivo@example.com", "marie@example.com"));
+                .body("items.firstName", hasItems("Admin", "Marie"))
+                .body("items.lastName", hasItems("User", "Novakova"))
+                .body("items.email", hasItems("admin@example.com", "marie@example.com"));
     }
 
     @Test
@@ -63,9 +63,9 @@ public class UserIntegrationTest {
                 .get("/users/11111111-1111-1111-1111-111111111111")
                 .then()
                 .statusCode(200)
-                .body("content.firstName", is("Ivo"))
-                .body("content.lastName", is("Novak"))
-                .body("content.email", is("ivo@example.com"));
+                .body("content.firstName", is("Admin"))
+                .body("content.lastName", is("User"))
+                .body("content.email", is("admin@example.com"));
     }
 
     @Test

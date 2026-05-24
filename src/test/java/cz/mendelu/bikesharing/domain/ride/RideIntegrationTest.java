@@ -57,7 +57,10 @@ public class RideIntegrationTest {
 
     @Test
     public void testGetRideById() {
-        when()
+        var token = auth.login("admin-user");
+        given()
+                .auth().oauth2(token)
+        .when()
                 .get("/rides/1")
         .then()
                 .statusCode(200)
@@ -69,7 +72,10 @@ public class RideIntegrationTest {
 
     @Test
     public void testGetRideById_NotFound() {
-        when()
+        var token = auth.login("admin-user");
+        given()
+                .auth().oauth2(token)
+        .when()
                 .get("/rides/999")
         .then()
                 .statusCode(404);
@@ -91,7 +97,9 @@ public class RideIntegrationTest {
         .extract()
                 .path("content.id");
 
-        when()
+        given()
+                .auth().oauth2(token)
+        .when()
                 .get("/rides/" + id)
         .then()
                 .statusCode(200)
@@ -143,7 +151,9 @@ public class RideIntegrationTest {
         .then()
                 .statusCode(202);
 
-        when()
+        given()
+                .auth().oauth2(token)
+        .when()
                 .get("/rides/1")
         .then()
                 .statusCode(200)
@@ -178,7 +188,9 @@ public class RideIntegrationTest {
         .then()
                 .statusCode(204);
 
-        when()
+        given()
+                .auth().oauth2(token)
+        .when()
                 .get("/rides/1")
         .then()
                 .statusCode(404);
