@@ -366,12 +366,6 @@ h3 {
     line-height: 1;
 }
 
-.compare-caret {
-    color: var(--muted);
-    font-size: 11px;
-    line-height: 1;
-}
-
 .compare-button.active {
     border-color: rgba(24, 216, 238, 0.9);
     background: rgba(24, 216, 238, 0.16);
@@ -379,7 +373,6 @@ h3 {
     box-shadow: 0 0 0 1px rgba(24, 216, 238, 0.24), 0 0 22px rgba(24, 216, 238, 0.14);
 }
 
-.compare-button.active .compare-caret,
 .compare-button.active .compare-icon {
     color: #ffffff;
 }

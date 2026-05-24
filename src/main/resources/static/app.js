@@ -1849,12 +1849,8 @@ function syncCompareButton() {
     button.classList.toggle("active", state.compareEnabled);
     button.setAttribute("aria-pressed", String(state.compareEnabled));
     const label = button.querySelector(".compare-label");
-    const caret = button.querySelector(".compare-caret");
     if (label) {
         label.textContent = state.compareEnabled ? "Compare on" : "Compare";
-    }
-    if (caret) {
-        caret.textContent = state.compareEnabled ? "✓" : "⌄";
     }
     const setting = document.getElementById("compareSetting");
     if (setting) {

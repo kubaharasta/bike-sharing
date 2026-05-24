@@ -3,9 +3,13 @@ package cz.mendelu.bikesharing.domain.user;
 import cz.mendelu.bikesharing.config.Principal;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
@@ -60,5 +64,97 @@ public class BikeUserServiceUnitTest {
             user.getLastName().equals("User") &&
             user.getEmail().equals("new@mail.com")
         ));
+    }
+
+    @Test
+    public void testSyncUser_NullPrincipalIgnored() {
+        // given
+        BikeUserRepository repository = mock(BikeUserRepository.class);
+        BikeUserService bikeUserService = new BikeUserService(repository);
+
+        // when
+        bikeUserService.syncUser(null);
+
+        // then
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    public void testGetAllUsers() {
+        // given
+        BikeUserRepository repository = mock(BikeUserRepository.class);
+        BikeUser user = new BikeUser();
+        when(repository.findAll()).thenReturn(List.of(user));
+        BikeUserService bikeUserService = new BikeUserService(repository);
+
+        // when
+        List<BikeUser> users = bikeUserService.getAllUsers();
+
+        // then
+        assertThat(users, equalTo(List.of(user)));
+    }
+
+    @Test
+    public void testGetUserById() {
+        // given
+        UUID id = UUID.randomUUID();
+        BikeUser user = new BikeUser();
+        BikeUserRepository repository = mock(BikeUserRepository.class);
+        when(repository.findById(id)).thenReturn(Optional.of(user));
+        BikeUserService bikeUserService = new BikeUserService(repository);
+
+        // when
+        Optional<BikeUser> foundUser = bikeUserService.getUserById(id);
+
+        // then
+        assertThat(foundUser.isPresent(), is(true));
+        assertThat(foundUser.get(), equalTo(user));
+    }
+
+    @Test
+    public void testCreateUser() {
+        // given
+        BikeUser user = new BikeUser();
+        BikeUserRepository repository = mock(BikeUserRepository.class);
+        when(repository.save(user)).thenReturn(user);
+        BikeUserService bikeUserService = new BikeUserService(repository);
+
+        // when
+        BikeUser savedUser = bikeUserService.createUser(user);
+
+        // then
+        assertThat(savedUser, equalTo(user));
+        verify(repository).save(user);
+    }
+
+    @Test
+    public void testUpdateUser_SetsIdAndSaves() {
+        // given
+        UUID id = UUID.randomUUID();
+        BikeUser user = new BikeUser();
+        BikeUserRepository repository = mock(BikeUserRepository.class);
+        when(repository.save(user)).thenReturn(user);
+        BikeUserService bikeUserService = new BikeUserService(repository);
+
+        // when
+        BikeUser updatedUser = bikeUserService.updateUser(id, user);
+
+        // then
+        assertThat(updatedUser.getId(), equalTo(id));
+        verify(repository).save(user);
+    }
+
+    @Test
+    public void testDeleteUser() {
+        // given
+        UUID id = UUID.randomUUID();
+        BikeUserRepository repository = mock(BikeUserRepository.class);
+        BikeUserService bikeUserService = new BikeUserService(repository);
+
+        // when
+        bikeUserService.deleteUser(id);
+
+        // then
+        verify(repository).deleteById(id);
     }
 }
