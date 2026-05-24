@@ -67,6 +67,43 @@ Spuštění testů:
 ./gradlew test
 ```
 
+Na Windows v PowerShellu:
+
+```powershell
+.\gradlew.bat test
+```
+
+Performance test statistik se spouští samostatně, aby nezpomaloval běžné testy:
+
+```bash
+./gradlew performanceTest
+```
+
+Na Windows v PowerShellu:
+
+```powershell
+.\gradlew.bat performanceTest
+```
+
+Ve výchozím nastavení vygeneruje `100000` jízd za jeden měsíc a ověří, že dashboard statistiky doběhnou do `3000 ms`.
+Pokud chcete test spustit znovu i ve chvíli, kdy Gradle hlásí `up-to-date`, použijte:
+
+```powershell
+.\gradlew.bat performanceTest --rerun-tasks
+```
+
+Hodnoty lze upravit přes systémové properties, například:
+
+```bash
+./gradlew performanceTest -Dperformance.rows=200000 -Dperformance.maxDashboardMillis=5000
+```
+
+Na Windows:
+
+```powershell
+.\gradlew.bat performanceTest -Dperformance.rows=200000 -Dperformance.maxDashboardMillis=5000
+```
+
 ---
 
 ## Struktura projektu
