@@ -1,5 +1,9 @@
 package cz.mendelu.bikesharing.domain.defect;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import cz.mendelu.bikesharing.utils.exceptions.ForbiddenException;
+import cz.mendelu.bikesharing.domain.ride.Ride;
 import cz.mendelu.bikesharing.domain.ride.RideService;
 import cz.mendelu.bikesharing.utils.exceptions.NotFoundException;
 import cz.mendelu.bikesharing.utils.response.ArrayResponse;
@@ -54,10 +58,11 @@ public class DefectController {
             @ApiResponse(responseCode = "200", description = "Defect found"),
             @ApiResponse(responseCode = "404", description = "Defect not found")
     })
-    public ObjectResponse<DefectResponse> getDefectById(@PathVariable Long id) {
+    public ObjectResponse<DefectResponse> getDefectById(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         Defect defect = defectService
                 .getDefect(id)
                 .orElseThrow(NotFoundException::new);
+        checkOwnership(defect.getRide(), jwt);
         return ObjectResponse.of(
                 defect,
                 DefectResponse::new
@@ -74,9 +79,10 @@ public class DefectController {
             @ApiResponse(responseCode = "201", description = "Station created successfully"),
             @ApiResponse(responseCode = "400", description = "Invalid request body")
     })
-    public ObjectResponse<DefectResponse> createDefect(@RequestBody @Valid DefectRequest defectRequest) {
+    public ObjectResponse<DefectResponse> createDefect(@RequestBody @Valid DefectRequest defectRequest, @AuthenticationPrincipal Jwt jwt) {
         Defect defect = new Defect();
         defectRequest.toDefect(defect, rideService);
+        checkOwnership(defect.getRide(), jwt);
 
         defect = defectService.createDefect(defect);
 
@@ -96,12 +102,33 @@ public class DefectController {
             @ApiResponse(responseCode = "202", description = "Defect fixed"),
             @ApiResponse(responseCode = "404", description = "Defect not found")
     })
-    public ObjectResponse<DefectResponse> fixDefect(@PathVariable Long id) {
+    public ObjectResponse<DefectResponse> fixDefect(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         Defect defect = defectService
                 .getDefect(id)
                 .orElseThrow(NotFoundException::new);
+        checkOwnership(defect.getRide(), jwt);
 
         defectService.fixDefect(defect);
+        return ObjectResponse.of(
+                defect,
+                DefectResponse::new
+        );
+    }
+
+    @PatchMapping(value = "/{id}", produces = "application/json")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @Operation(
+            summary = "Update defect",
+            description = "Updates the description of an existing defect."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "202", description = "Defect updated"),
+            @ApiResponse(responseCode = "404", description = "Defect not found")
+    })
+    public ObjectResponse<DefectResponse> updateDefect(@PathVariable Long id, @RequestBody @Valid DefectRequest defectRequest, @AuthenticationPrincipal Jwt jwt) {
+        Defect existing = defectService.getDefect(id).orElseThrow(NotFoundException::new);
+        checkOwnership(existing.getRide(), jwt);
+        Defect defect = defectService.updateDefect(id, defectRequest.getDescription());
         return ObjectResponse.of(
                 defect,
                 DefectResponse::new
@@ -118,10 +145,18 @@ public class DefectController {
             @ApiResponse(responseCode = "202", description = "Defect fixed"),
             @ApiResponse(responseCode = "404", description = "Defect not found")
     })
-    public void deleteDefect(@PathVariable Long id) {
-        defectService
+    public void deleteDefect(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+        Defect defect = defectService
                 .getDefect(id)
                 .orElseThrow(NotFoundException::new);
+        checkOwnership(defect.getRide(), jwt);
         defectService.deleteDefect(id);
+    }
+
+    private void checkOwnership(Ride ride, Jwt jwt) {
+        if (jwt == null) throw new ForbiddenException("Not authenticated");
+        if (ride.getUser() == null || !ride.getUser().getKeycloakId().equals(jwt.getSubject())) {
+            throw new ForbiddenException("Access denied. You can only access your own resources.");
+        }
     }
 }

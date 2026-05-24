@@ -17,4 +17,7 @@ public interface RideRepository extends JpaRepository<Ride, Long> {
 
     @EntityGraph(attributePaths = {"startStation", "endStation", "user"})
     List<Ride> findTop5000ByStartedAtGreaterThanEqualAndStartedAtLessThanOrderByStartedAtDesc(Date from, Date to);
+
+    @EntityGraph(attributePaths = {"startStation", "endStation", "evaluation", "defects"})
+    List<Ride> findByUser_KeycloakIdOrderByStartedAtDesc(String keycloakId);
 }

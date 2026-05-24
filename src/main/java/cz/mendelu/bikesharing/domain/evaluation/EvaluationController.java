@@ -1,5 +1,9 @@
 package cz.mendelu.bikesharing.domain.evaluation;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import cz.mendelu.bikesharing.utils.exceptions.ForbiddenException;
+import cz.mendelu.bikesharing.domain.ride.Ride;
 import cz.mendelu.bikesharing.domain.ride.RideService;
 import cz.mendelu.bikesharing.utils.exceptions.NotFoundException;
 import cz.mendelu.bikesharing.utils.response.ArrayResponse;
@@ -54,10 +58,11 @@ public class EvaluationController {
             @ApiResponse(responseCode = "200", description = "Evaluation found"),
             @ApiResponse(responseCode = "404", description = "Evaluation not found")
     })
-    public ObjectResponse<EvaluationResponse> getEvaluationById(@PathVariable Long id) {
+    public ObjectResponse<EvaluationResponse> getEvaluationById(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         Evaluation evaluation = evaluationService
                 .getEvaluation(id)
                 .orElseThrow(NotFoundException::new);
+        checkOwnership(evaluation.getRide(), jwt);
         return ObjectResponse.of(
                 evaluation,
                 EvaluationResponse::new
@@ -74,12 +79,33 @@ public class EvaluationController {
             @ApiResponse(responseCode = "201", description = "Evaluation created successfully"),
             @ApiResponse(responseCode = "400", description = "Invalid request body")
     })
-    public ObjectResponse<EvaluationResponse> createEvaluation(@RequestBody @Valid EvaluationRequest evaluationRequest) {
+    public ObjectResponse<EvaluationResponse> createEvaluation(@RequestBody @Valid EvaluationRequest evaluationRequest, @AuthenticationPrincipal Jwt jwt) {
         Evaluation evaluation = new Evaluation();
         evaluationRequest.toEvaluation(evaluation, rideService);
+        checkOwnership(evaluation.getRide(), jwt);
 
         evaluation = evaluationService.createEvaluation(evaluation);
 
+        return ObjectResponse.of(
+                evaluation,
+                EvaluationResponse::new
+        );
+    }
+
+    @PutMapping(value = "/{id}", produces = "application/json")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @Operation(
+            summary = "Update an evaluation",
+            description = "Updates an existing evaluation and returns the updated resource."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "202", description = "Evaluation updated successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request body")
+    })
+    public ObjectResponse<EvaluationResponse> updateEvaluation(@PathVariable Long id, @RequestBody @Valid EvaluationRequest evaluationRequest, @AuthenticationPrincipal Jwt jwt) {
+        Evaluation existing = evaluationService.getEvaluation(id).orElseThrow(NotFoundException::new);
+        checkOwnership(existing.getRide(), jwt);
+        Evaluation evaluation = evaluationService.updateEvaluation(id, evaluationRequest.getRating(), evaluationRequest.getDescription());
         return ObjectResponse.of(
                 evaluation,
                 EvaluationResponse::new
@@ -96,10 +122,18 @@ public class EvaluationController {
             @ApiResponse(responseCode = "202", description = "Evaluation fixed"),
             @ApiResponse(responseCode = "404", description = "Evaluation not found")
     })
-    public void deleteEvaluation(@PathVariable Long id) {
-        evaluationService
+    public void deleteEvaluation(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+        Evaluation evaluation = evaluationService
                 .getEvaluation(id)
                 .orElseThrow(NotFoundException::new);
+        checkOwnership(evaluation.getRide(), jwt);
         evaluationService.deleteEvaluation(id);
+    }
+
+    private void checkOwnership(Ride ride, Jwt jwt) {
+        if (jwt == null) throw new ForbiddenException("Not authenticated");
+        if (ride.getUser() == null || !ride.getUser().getKeycloakId().equals(jwt.getSubject())) {
+            throw new ForbiddenException("Access denied. You can only access your own resources.");
+        }
     }
 }

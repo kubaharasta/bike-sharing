@@ -42,6 +42,10 @@ public class BikeUserService {
         return bikeUserRepository.findAll();
     }
 
+    public Optional<BikeUser> findByKeycloakId(String keycloakId) {
+        return bikeUserRepository.findByKeycloakId(keycloakId);
+    }
+
     public Optional<BikeUser> getUserById(UUID id) {
         return bikeUserRepository.findById(id);
     }

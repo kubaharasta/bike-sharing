@@ -26,6 +26,13 @@ public class EvaluationService {
         return evaluationRepository.save(evaluation);
     }
 
+    public Evaluation updateEvaluation(Long id, int rating, String description) {
+        Evaluation evaluation = evaluationRepository.findById(id).orElseThrow();
+        evaluation.setRating(rating);
+        evaluation.setDescription(description);
+        return evaluationRepository.save(evaluation);
+    }
+
     public void deleteEvaluation(Long id) {
         evaluationRepository.deleteById(id);
     }

@@ -1624,3 +1624,82 @@ canvas {
         overflow-x: auto;
     }
 }
+
+/* My Rides Styles */
+.ride-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.ride-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 0.5rem;
+}
+.ride-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+.ride-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+.action-btn {
+    background: #18d8ee;
+    color: #0f1117;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.85rem;
+}
+.action-btn:hover {
+    background: #15bad3;
+}
+.empty, .loading, .error {
+    padding: 2rem;
+    text-align: center;
+    color: rgba(255,255,255,0.5);
+}
+
+/* Additional My Rides Styles */
+.evaluation-section, .defects-section {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.5rem;
+    border-radius: 4px;
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+}
+.defects-section ul {
+    margin: 0.5rem 0 0 1rem;
+    padding: 0;
+}
+.defects-section li {
+    margin-bottom: 0.25rem;
+}
+.action-btn.small {
+    padding: 0.2rem 0.4rem;
+    font-size: 0.75rem;
+    margin-left: 0.5rem;
+}
+.action-btn.remove {
+    background: #ff4b4b;
+    color: white;
+}
+.action-btn.remove:hover {
+    background: #e04343;
+}
+.status-chip.success { background: #2ecc71; }
+.status-chip.danger { background: #e74c3c; }

@@ -14,88 +14,6 @@ const state = {
     loadingDashboard: false
 };
 
-const demoDashboard = {
-    overview: {
-        totalRides: 1246781,
-        classicBikeRides: 820442,
-        electricBikeRides: 426339,
-        classicBikePercentage: 65.8,
-        electricBikePercentage: 34.2,
-        memberRides: 914560,
-        casualRides: 332221,
-        memberPercentage: 73.4,
-        casualPercentage: 26.6,
-        averageRideDurationMinutes: 26.4,
-        mostUsedStartStation: "Main Station",
-        mostUsedEndStation: "Central Park"
-    },
-    dailyRides: Array.from({ length: 30 }, (_, index) => {
-        const value = 36000 + Math.sin(index / 1.7) * 7600 + Math.sin(index / 0.9) * 3300 + (index % 8 === 0 ? 9800 : 0);
-        return {
-            date: `2026-04-${String(index + 1).padStart(2, "0")}`,
-            rideCount: Math.round(value)
-        };
-    }),
-    hourlyRides: Array.from({ length: 24 }, (_, hour) => {
-        const morning = Math.exp(-Math.pow(hour - 8, 2) / 9) * 30000;
-        const evening = Math.exp(-Math.pow(hour - 17, 2) / 12) * 52000;
-        const base = hour > 5 && hour < 23 ? 11000 : 3000;
-        return { hour, rideCount: Math.round(base + morning + evening) };
-    }),
-    stations: {
-        topStartStations: [
-            { stationName: "Main Station", rideCount: 482120 },
-            { stationName: "Central Park", rideCount: 364221 },
-            { stationName: "University", rideCount: 312870 },
-            { stationName: "River Side", rideCount: 288331 },
-            { stationName: "Old Town", rideCount: 210445 }
-        ],
-        topEndStations: [
-            { stationName: "Central Park", rideCount: 421210 },
-            { stationName: "Main Station", rideCount: 410221 },
-            { stationName: "River Side", rideCount: 324217 },
-            { stationName: "University", rideCount: 294110 },
-            { stationName: "Old Town", rideCount: 202442 }
-        ],
-        busiestStations: [
-            { stationName: "Main Station", rideCount: 892341 },
-            { stationName: "Central Park", rideCount: 741221 },
-            { stationName: "River Side", rideCount: 612548 },
-            { stationName: "University", rideCount: 512334 },
-            { stationName: "Old Town", rideCount: 412887 }
-        ]
-    },
-    routes: [
-        { startStation: "Main Station", endStation: "Central Park", rideCount: 245891 },
-        { startStation: "River Side", endStation: "Main Station", rideCount: 198234 },
-        { startStation: "University", endStation: "Main Station", rideCount: 176543 },
-        { startStation: "Central Park", endStation: "River Side", rideCount: 154862 },
-        { startStation: "Old Town", endStation: "Main Station", rideCount: 132776 }
-    ],
-    bikeTypes: [
-        { bikeType: "CLASSIC", rideCount: 820442, percentage: 65.8, averageRideDurationMinutes: 24.2 },
-        { bikeType: "ELECTRIC", rideCount: 426339, percentage: 34.2, averageRideDurationMinutes: 29.8 }
-    ],
-    userTypes: [
-        { userType: "MEMBER", rideCount: 914560, percentage: 73.4, averageRideDurationMinutes: 25.1 },
-        { userType: "CASUAL", rideCount: 332221, percentage: 26.6, averageRideDurationMinutes: 31.6 }
-    ],
-    topDays: [
-        { date: "2026-04-16", rideCount: 80122 },
-        { date: "2026-04-22", rideCount: 73485 },
-        { date: "2026-04-07", rideCount: 72110 },
-        { date: "2026-04-27", rideCount: 68204 }
-    ],
-    weekdays: [
-        { dayOfWeek: "MONDAY", rideCount: 184212 },
-        { dayOfWeek: "TUESDAY", rideCount: 196543 },
-        { dayOfWeek: "WEDNESDAY", rideCount: 203882 },
-        { dayOfWeek: "THURSDAY", rideCount: 201443 },
-        { dayOfWeek: "FRIDAY", rideCount: 193881 },
-        { dayOfWeek: "SATURDAY", rideCount: 142881 },
-        { dayOfWeek: "SUNDAY", rideCount: 124721 }
-    ]
-};
 
 const formatNumber = new Intl.NumberFormat("cs-CZ");
 const shortNumber = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
@@ -127,7 +45,7 @@ function bindEvents() {
         event.currentTarget.blur();
     });
 
-    document.getElementById("compareButton").addEventListener("click", () => {
+    document.getElementById("compareButton")?.addEventListener("click", () => {
         state.compareEnabled = !state.compareEnabled;
         updateSetting("compare", state.compareEnabled);
         syncCompareButton();
@@ -519,11 +437,7 @@ async function loadDashboard() {
     state.loadingDashboard = true;
     syncFilterButton();
     const hadDashboard = Boolean(state.dashboard);
-    if (!hadDashboard) {
-        state.dashboard = demoDashboard;
-        state.usingDemoData = true;
-        renderDashboard(state.dashboard);
-    }
+
 
     const params = new URLSearchParams();
     const from = state.appliedFrom || document.getElementById("fromDate").value;
@@ -561,8 +475,7 @@ async function loadDashboard() {
             return;
         }
         console.error("[Dashboard] API load failed:", error);
-        state.dashboard = demoDashboard;
-        state.usingDemoData = true;
+        state.dashboard = normalizeDashboard({});
         setStatus("Demo data, API neni dostupne", true);
     } finally {
         window.clearTimeout(timeout);
@@ -581,18 +494,28 @@ async function loadDashboard() {
 }
 
 function normalizeDashboard(data) {
+    if (!data) data = {};
     return {
-        ...demoDashboard,
-        ...data,
-        overview: { ...demoDashboard.overview, ...(data?.overview || {}) },
-        stations: { ...demoDashboard.stations, ...(data?.stations || {}) },
-        dailyRides: data?.dailyRides?.length ? data.dailyRides : demoDashboard.dailyRides,
-        hourlyRides: data?.hourlyRides?.length ? data.hourlyRides : demoDashboard.hourlyRides,
-        routes: data?.routes?.length ? data.routes : demoDashboard.routes,
-        bikeTypes: data?.bikeTypes?.length ? data.bikeTypes : demoDashboard.bikeTypes,
-        userTypes: data?.userTypes?.length ? data.userTypes : demoDashboard.userTypes,
-        topDays: data?.topDays?.length ? data.topDays : demoDashboard.topDays,
-        weekdays: data?.weekdays?.length ? data.weekdays : demoDashboard.weekdays
+        overview: data.overview || {
+            totalRides: 0,
+            averageRideDurationMinutes: 0,
+            memberRides: 0,
+            casualRides: 0,
+            mostUsedStartStation: null,
+            mostUsedEndStation: null
+        },
+        stations: data.stations || {
+            busiestStations: [],
+            topStartStations: [],
+            topEndStations: []
+        },
+        dailyRides: data.dailyRides || [],
+        hourlyRides: data.hourlyRides || [],
+        routes: data.routes || [],
+        bikeTypes: data.bikeTypes || [],
+        userTypes: data.userTypes || [],
+        topDays: data.topDays || [],
+        weekdays: data.weekdays || []
     };
 }
 
@@ -611,15 +534,8 @@ function renderDashboard(data) {
         case "users":
             renderUsersPage(data);
             break;
-        case "analytics":
-            renderAnalyticsPage(data);
-            renderCharts(data);
-            break;
-        case "reports":
-            renderReportsPage(data);
-            break;
-        case "settings":
-            renderSettingsPage(data);
+        case "myRides":
+            renderMyRidesPage();
             break;
         case "overview":
         default:
@@ -874,7 +790,7 @@ function renderRidesSplit(data) {
 }
 
 function renderRecentRides(data) {
-    const routes = data.routes.length ? data.routes : demoDashboard.routes;
+    const routes = data.routes || [];
     const rows = routes.slice(0, 6).map((route, index) => {
         const duration = Math.max(8, Math.round(data.overview.averageRideDurationMinutes + Math.sin(index) * 7));
         const hour = (7 + index * 2) % 24;
@@ -889,46 +805,14 @@ function renderRecentRides(data) {
         };
     });
 
-    document.getElementById("recentRides").innerHTML = `
-        <div class="rides-table-row header">
-            <span>Route</span>
-            <span>Time</span>
-            <span>Duration</span>
-            <span>Bike</span>
-            <span>User</span>
-        </div>
-        ${rows.map((row) => `
-            <div class="rides-table-row">
-                <strong>${escapeHtml(row.route)}</strong>
-                <span>${row.time}</span>
-                <span>${row.duration} min</span>
-                <span class="pill">${row.type}</span>
-                <span>${row.user}</span>
-            </div>
-        `).join("")}
-    `;
+    
 }
 
-function makeRecentRideRows(data) {
-    const routes = data.routes.length ? data.routes : demoDashboard.routes;
-    return routes.slice(0, 6).map((route, index) => {
-        const duration = Math.max(8, Math.round(data.overview.averageRideDurationMinutes + Math.sin(index) * 7));
-        const hour = (7 + index * 2) % 24;
-        const type = index % 3 === 0 ? "Electric" : "Classic";
-        const user = index % 2 === 0 ? "Member" : "Casual";
-        return {
-            route: `${route.startStation} -> ${route.endStation}`,
-            time: `${String(hour).padStart(2, "0")}:${index % 2 ? "35" : "10"}`,
-            duration,
-            type,
-            user
-        };
-    });
-}
+
 
 function renderStationsPage(data) {
     const stations = data.stations || {};
-    const busiest = stations.busiestStations?.length ? stations.busiestStations : demoDashboard.stations.busiestStations;
+    const busiest = stations.busiestStations || [];
     const starts = stations.topStartStations?.length ? stations.topStartStations : busiest;
     const ends = stations.topEndStations?.length ? stations.topEndStations : busiest;
     const totalActivity = busiest.reduce((sum, station) => sum + station.rideCount, 0);
@@ -996,7 +880,7 @@ function renderStationRanking(id, stations) {
 }
 
 function renderRoutesPage(data) {
-    const routes = data.routes?.length ? data.routes : demoDashboard.routes;
+    const routes = data.routes || [];
     const topRoute = routes[0];
     const totalRouteRides = routes.reduce((sum, route) => sum + route.rideCount, 0);
     const uniqueStations = new Set(routes.flatMap((route) => [route.startStation, route.endStation])).size;
@@ -1101,8 +985,8 @@ function shortStation(name) {
 }
 
 function renderUsersPage(data) {
-    const userTypes = data.userTypes?.length ? data.userTypes : demoDashboard.userTypes;
-    const bikeTypes = data.bikeTypes?.length ? data.bikeTypes : demoDashboard.bikeTypes;
+    const userTypes = data.userTypes || [];
+    const bikeTypes = data.bikeTypes || [];
     const overview = data.overview;
     const totalUsers = Math.max(1, Math.round((overview.memberRides + overview.casualRides) * 0.26));
     const topUser = [...userTypes].sort((a, b) => b.rideCount - a.rideCount)[0];
@@ -1189,7 +1073,7 @@ function renderSegmentDetails(userTypes, bikeTypes) {
 }
 
 function renderAnalyticsPage(data) {
-    const weekdays = data.weekdays?.length ? data.weekdays : demoDashboard.weekdays;
+    const weekdays = data.weekdays || [];
     const peakHour = data.hourlyRides.reduce((best, item) => item.rideCount > best.rideCount ? item : best, data.hourlyRides[0]);
     const bestDay = data.dailyRides.reduce((best, item) => item.rideCount > best.rideCount ? item : best, data.dailyRides[0]);
     const weekdayPeak = weekdays.reduce((best, item) => item.rideCount > best.rideCount ? item : best, weekdays[0]);
@@ -1255,7 +1139,7 @@ function makeDurationByHour(data) {
 }
 
 function exportPanelCsv(panelTitle) {
-    const data = state.dashboard || demoDashboard;
+    const data = state.dashboard || {};
     const title = String(panelTitle || "").toLowerCase();
 
     if (title.includes("recent rides") || state.currentView === "rides") {
@@ -1280,8 +1164,7 @@ function exportRidesCsv(data) {
     const rows = [
         ["Section", "Date", "Hour", "Route", "Rides", "Duration minutes", "Bike", "User"],
         ...data.dailyRides.map((item) => ["Daily rides", item.date, "", "", item.rideCount, "", "", ""]),
-        ...data.hourlyRides.map((item) => ["Hourly demand", "", `${String(item.hour).padStart(2, "0")}:00`, "", item.rideCount, "", "", ""]),
-        ...makeRecentRideRows(data).map((item) => ["Recent rides", "", item.time, item.route, "", item.duration, item.type, item.user])
+        ...data.hourlyRides.map((item) => ["Hourly demand", "", `${String(item.hour).padStart(2, "0")}:00`, "", item.rideCount, "", "", ""])
     ];
     exportRowsAsCsv(`rides-${currentRangeSlug()}`, rows);
 }
@@ -1562,12 +1445,12 @@ function addReportTemplateDraft() {
         text: "Current range KPIs, routes and station activity.",
         action: "Generate PDF"
     });
-    renderReportsPage(state.dashboard || demoDashboard);
+    renderReportsPage(state.dashboard || {});
     setStatus(`Custom template ${draftNumber} added`, state.usingDemoData);
 }
 
 function downloadAllReports() {
-    const data = state.dashboard || demoDashboard;
+    const data = state.dashboard || {};
     exportRidesCsv(data);
     window.setTimeout(() => exportReportCsv("Users and fleet", data), 150);
     setStatus("CSV report downloads started", state.usingDemoData);
@@ -1680,14 +1563,14 @@ function bindSettings() {
         updateSetting("compare", compare.checked);
         state.compareEnabled = compare.checked;
         syncCompareButton();
-        renderDashboard(state.dashboard || demoDashboard);
+        renderDashboard(state.dashboard || {});
         setStatus("Settings saved: compare default", state.usingDemoData);
     });
     trend.addEventListener("change", () => {
         updateSetting("trend", trend.checked);
         state.dailyMode = trend.checked ? "trend" : "daily";
         syncSegmentedButtons();
-        renderDashboard(state.dashboard || demoDashboard);
+        renderDashboard(state.dashboard || {});
         setStatus("Settings saved: chart mode", state.usingDemoData);
     });
     format.addEventListener("change", () => {
@@ -1718,7 +1601,7 @@ function bindSettings() {
         demo.checked = true;
         peakAlert.checked = false;
         stationAlert.checked = false;
-        renderDashboard(state.dashboard || demoDashboard);
+        renderDashboard(state.dashboard || {});
         setStatus("Settings reset to defaults", state.usingDemoData);
     });
 }
@@ -1762,7 +1645,7 @@ function browserStorageSummary(settings) {
 }
 
 function focusSavedBrowserSettings() {
-    renderSettingsPage(state.dashboard || demoDashboard);
+    renderSettingsPage(state.dashboard || {});
     const systemInfo = document.getElementById("settingsSystemInfo");
     const systemPanel = systemInfo?.closest(".settings-panel");
     if (!systemPanel) {
@@ -2071,4 +1954,227 @@ function debounce(callback, delay) {
         window.clearTimeout(timer);
         timer = window.setTimeout(() => callback(...args), delay);
     };
+}
+
+// My Rides Implementation
+async function renderMyRidesPage() {
+    const listElement = document.getElementById("myRidesList");
+    if (!listElement) return;
+
+    listElement.innerHTML = "<div class='loading'>Loading your rides...</div>";
+
+    try {
+        const response = await keycloak.authFetch("/rides/my", {
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+        if (!response.ok) throw new Error("Failed to fetch my rides");
+        
+        const data = await response.json();
+        const rides = data.items || data.content || [];
+        
+        if (rides.length === 0) {
+            listElement.innerHTML = "<div class='empty'>No rides found.</div>";
+            return;
+        }
+
+        listElement.innerHTML = rides.map(ride => `
+            <div class="ride-card">
+                <div class="ride-header">
+                    <strong>${new Date(ride.startedAt).toLocaleString()}</strong>
+                    <span class="status-chip">${ride.bikeType}</span>
+                </div>
+                <div class="ride-body">
+                    <div>From: ${ride.startStationName || 'Unknown'}</div>
+                    <div>To: ${ride.endStationName || 'Unknown'}</div>
+                </div>
+                
+                ${ride.evaluation ? `
+                    <div class="evaluation-section">
+                        <strong>My Rating:</strong> ${ride.evaluation.rating}/5
+                        ${ride.evaluation.description ? `<i>(${ride.evaluation.description})</i>` : ''}
+                        <button class="action-btn small" onclick="editEvaluation(${ride.evaluation.id}, ${ride.evaluation.rating}, '${ride.evaluation.description || ''}', ${ride.id})">Edit</button>
+                        <button class="action-btn small remove" onclick="deleteEvaluation(${ride.evaluation.id})">Remove</button>
+                    </div>
+                ` : `
+                    <div class="ride-actions">
+                        <button class="action-btn" onclick="openRateModal(${ride.id})">Rate Ride</button>
+                    </div>
+                `}
+
+                ${ride.defects && ride.defects.length > 0 ? `
+                    <div class="defects-section">
+                        <strong>Reported Issues:</strong>
+                        <ul>
+                        ${ride.defects.map(d => `
+                            <li>
+                                ${d.description} ${d.fixed ? '<span class="status-chip success">Fixed</span>' : '<span class="status-chip danger">Pending</span>'}
+                                <button class="action-btn small" onclick="editDefect(${d.id}, '${d.description}', ${ride.id})">Edit</button>
+                                <button class="action-btn small remove" onclick="deleteDefect(${d.id})">Remove</button>
+                            </li>
+                        `).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+                
+                <div class="ride-actions" style="margin-top:0.5rem;">
+                    <button class="action-btn" onclick="openDefectModal(${ride.id})">Report Issue</button>
+                </div>
+            </div>
+        `).join("");
+    } catch (e) {
+        console.error(e);
+        listElement.innerHTML = "<div class='error'>Could not load your rides.</div>";
+    }
+}
+
+function openRateModal(rideId) {
+    const scoreStr = prompt("Rate this ride (1-5):", "5");
+    if (!scoreStr) return;
+    
+    const numScore = parseInt(scoreStr);
+    if (isNaN(numScore) || numScore < 1 || numScore > 5) {
+        alert("Invalid rating");
+        return;
+    }
+
+    const desc = prompt("Optional comment:", "");
+    
+    keycloak.authFetch(`/evaluation`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            rideId: rideId,
+            rating: numScore,
+            description: desc || ""
+        })
+    }).then(res => {
+        if (res.ok) renderMyRidesPage();
+        else alert("Failed to submit rating.");
+    }).catch(console.error);
+}
+
+function editEvaluation(evalId, oldRating, oldDesc, rideId) {
+    const scoreStr = prompt("Update rating (1-5):", oldRating);
+    if (!scoreStr) return;
+    
+    const numScore = parseInt(scoreStr);
+    if (isNaN(numScore) || numScore < 1 || numScore > 5) {
+        alert("Invalid rating");
+        return;
+    }
+
+    const desc = prompt("Update comment:", oldDesc);
+    
+    keycloak.authFetch(`/evaluation/${evalId}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            rideId: rideId,
+            rating: numScore,
+            description: desc || ""
+        })
+    }).then(res => {
+        if (res.ok) renderMyRidesPage();
+        else alert("Failed to update rating.");
+    }).catch(console.error);
+}
+
+function deleteEvaluation(evalId) {
+    if (!confirm("Are you sure you want to remove your rating?")) return;
+    keycloak.authFetch(`/evaluation/${evalId}`, {
+        method: "DELETE",
+        
+    }).then(res => {
+        if (res.ok || res.status === 204) renderMyRidesPage();
+        else alert("Failed to delete rating.");
+    });
+}
+
+function openDefectModal(rideId) {
+    const description = prompt("Describe the issue:");
+    if (!description) return;
+    
+    keycloak.authFetch(`/defects`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            rideId: rideId,
+            description: description
+        })
+    }).then(res => {
+        if (res.ok) renderMyRidesPage();
+        else alert("Failed to report issue.");
+    }).catch(console.error);
+}
+
+function editDefect(defectId, oldDesc, rideId) {
+    const description = prompt("Update issue description:", oldDesc);
+    if (!description) return;
+    
+    keycloak.authFetch(`/defects/${defectId}`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            rideId: rideId,
+            description: description
+        })
+    }).then(res => {
+        if (res.ok) renderMyRidesPage();
+        else alert("Failed to update issue.");
+    }).catch(console.error);
+}
+
+function deleteDefect(defectId) {
+    if (!confirm("Are you sure you want to remove this reported issue?")) return;
+    keycloak.authFetch(`/defects/${defectId}`, {
+        method: "DELETE",
+        
+    }).then(res => {
+        if (res.ok || res.status === 204) renderMyRidesPage();
+        else alert("Failed to delete issue.");
+    });
+}
+
+function openAddRideModal() {
+    document.getElementById('addRideDialog').showModal();
+}
+
+window.submitAddRideForm = function() {
+    const payload = {
+        externalRideId: document.getElementById('rideExtId').value,
+        bikeType: document.getElementById('rideBikeType').value,
+        userType: "MEMBER",
+        startedAt: new Date(document.getElementById('rideStart').value).toISOString(),
+        endedAt: new Date(document.getElementById('rideEnd').value).toISOString(),
+        startStationId: parseInt(document.getElementById('rideStartStation').value),
+        endStationId: parseInt(document.getElementById('rideEndStation').value),
+        startLat: 49.2, startLng: 16.6,
+        endLat: 49.2, endLng: 16.6
+    };
+    
+    keycloak.authFetch("/rides", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    }).then(res => {
+        if(res.ok) {
+            document.getElementById('addRideDialog').close();
+            document.getElementById('addRideForm').reset();
+            renderMyRidesPage();
+        } else {
+            alert("Failed to create ride. Make sure Station IDs exist.");
+        }
+    }).catch(console.error);
 }

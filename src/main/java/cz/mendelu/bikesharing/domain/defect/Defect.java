@@ -3,10 +3,7 @@ package cz.mendelu.bikesharing.domain.defect;
 import cz.mendelu.bikesharing.domain.ride.Ride;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Data
@@ -19,11 +16,12 @@ public class Defect {
     private Long id;
 
     @ManyToOne
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     private Ride ride;
 
     @NotEmpty
     private String description;
 
-    @NotNull
     private boolean isFixed;
 }

@@ -3,10 +3,7 @@ package cz.mendelu.bikesharing.domain.user;
 import cz.mendelu.bikesharing.domain.ride.Ride;
 import cz.mendelu.bikesharing.domain.station.Station;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -34,6 +31,8 @@ public class BikeUser {
 
     @OneToMany(mappedBy = "user")
     @Builder.Default
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     private List<Ride> rides = new ArrayList<>();
 
     @ManyToMany

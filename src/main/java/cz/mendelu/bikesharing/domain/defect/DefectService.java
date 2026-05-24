@@ -34,6 +34,12 @@ public class DefectService {
         defectRepository.save(defect);
     }
 
+    public Defect updateDefect(Long id, String description) {
+        Defect defect = defectRepository.findById(id).orElseThrow();
+        defect.setDescription(description);
+        return defectRepository.save(defect);
+    }
+
     public void deleteDefect(Long id) {
         defectRepository.deleteById(id);
     }

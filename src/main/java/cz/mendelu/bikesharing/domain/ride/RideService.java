@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Transactional
 public class RideService {
 
     private final RideRepository rideRepository;
@@ -20,6 +21,13 @@ public class RideService {
     public Page<RideResponse> getAllRides(Pageable pageable) {
         return rideRepository.findAll(pageable)
                 .map(this::convertToResponse);
+    }
+
+    public List<RideResponse> getMyRides(String keycloakId) {
+        return rideRepository.findByUser_KeycloakIdOrderByStartedAtDesc(keycloakId)
+                .stream()
+                .map(this::convertToResponse)
+                .toList();
     }
 
     public Ride getRide(Long id) {

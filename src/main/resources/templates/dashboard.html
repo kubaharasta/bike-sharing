@@ -36,7 +36,7 @@
     <!-- Auth overlay: zakryva dashboard dokud JS neoveri/neziska token -->
     <div id="auth-overlay">
         <div class="auth-spinner"></div>
-        <span>Ověřuji přihlášení…</span>
+        <span>Verifying login...</span>
     </div>
     <div class="app-shell">
         <aside class="sidebar">
@@ -48,7 +48,7 @@
                 </span>
             </a>
 
-            <nav class="nav-list" aria-label="Hlavni navigace">
+            <nav class="nav-list" aria-label="Main navigation">
                 <a class="nav-item active" href="#overview" data-section="overview">
                     <span class="nav-icon">▥</span>
                     Overview
@@ -65,22 +65,17 @@
                     <span class="nav-icon">⌁</span>
                     Routes
                 </a>
+                <a class="nav-item" href="#myRides" data-section="myRides">
+                    <span class="nav-icon">🚲</span>
+                    My Rides
+                </a>
                 <a class="nav-item" href="#users" data-section="users">
                     <span class="nav-icon">♙</span>
                     Users & bikes
                 </a>
-                <a class="nav-item" href="#analytics" data-section="analytics">
-                    <span class="nav-icon">⌁</span>
-                    Analytics
-                </a>
-                <a class="nav-item" href="#reports" data-section="reports">
-                    <span class="nav-icon">▤</span>
-                    Reports
-                </a>
-                <a class="nav-item" href="#settings" data-section="settings">
-                    <span class="nav-icon">⚙</span>
-                    Settings
-                </a>
+                
+                
+                
             </nav>
 
             <div class="map-visual" aria-hidden="true">
@@ -111,21 +106,18 @@
                         <span>→</span>
                         <input id="toDate" type="date" name="to" th:value="${defaultTo}">
                     </label>
-                    <button class="filter-button" id="filterButton" type="button">Filtrovat</button>
-                    <button class="compare-button" id="compareButton" type="button" aria-pressed="false">
-                        <span class="compare-icon">⇄</span>
-                        <span class="compare-label">Compare</span>
-                    </button>
-                    <button class="icon-button" id="refreshButton" type="button" title="Obnovit data" aria-label="Obnovit data">↻</button>
+                    <button class="filter-button" id="filterButton" type="button">Filter</button>
+                    
+                    <button class="icon-button" id="refreshButton" type="button" title="Refresh data" aria-label="Refresh data">↻</button>
                     <div class="top-status">
                         <span class="status-dot"></span>
-                        <span id="dataStatus">Nacitam data</span>
+                        <span id="dataStatus">Loading data</span>
                     </div>
                 </form>
             </header>
 
             <div class="page-view active" id="overviewView" data-view="overview">
-            <section class="metric-grid" id="metricGrid" aria-label="Klicove statistiky"></section>
+            <section class="metric-grid" id="metricGrid" aria-label="Key statistics"></section>
 
             <section class="dashboard-grid" id="overviewRides">
                 <article class="panel chart-panel wide">
@@ -203,7 +195,7 @@
                     <div class="panel-heading">
                         <div>
                             <h3>Users</h3>
-                            <p>Clenove vs. nahodni uzivatele</p>
+                            <p>Members vs. casual users</p>
                         </div>
                     </div>
                     <div id="usersBreakdown" class="breakdown"></div>
@@ -213,7 +205,7 @@
                     <div class="panel-heading">
                         <div>
                             <h3>Bike types</h3>
-                            <p>Klasicka a elektricka kola</p>
+                            <p>Classic and electric bikes</p>
                         </div>
                     </div>
                     <div id="bikeBreakdown" class="breakdown"></div>
@@ -223,7 +215,7 @@
                     <div class="panel-heading">
                         <div>
                             <h3>Best days</h3>
-                            <p>Dny s nejvyssim provozem</p>
+                            <p>Days with highest traffic</p>
                         </div>
                     </div>
                     <div id="topDays" class="compact-table"></div>
@@ -468,250 +460,55 @@
                 </section>
             </div>
 
-            <div class="page-view" id="analyticsView" data-view="analytics">
+            
+            <div class="page-view" id="myRidesView" data-view="myRides">
                 <section class="page-title">
                     <div>
-                        <p class="page-kicker">Advanced analytics</p>
-                        <h2>Analytics</h2>
+                        <p class="page-kicker">Personal history</p>
+                        <h2>My Rides</h2>
                     </div>
                     <div class="page-actions">
-                        <button class="status-chip action-chip analytics-tab active" type="button" data-analytics-tab="patterns">Demand patterns</button>
-                        <button class="status-chip action-chip analytics-tab muted" type="button" data-analytics-tab="trend">Trend, weekday, duration</button>
+                        <button class="status-chip action-chip" onclick="openAddRideModal()">+ Add Ride</button>
                     </div>
                 </section>
-
-                <section class="rides-kpi-grid" id="analyticsKpiGrid" aria-label="Analytics statistics"></section>
-
-                <section class="analytics-layout">
-                    <article class="panel analytics-trend-panel">
+                <section class="rides-layout">
+                    <article class="panel rides-table-panel wide">
                         <div class="panel-heading">
                             <div>
-                                <h3>Demand trend</h3>
-                                <p>Smoothed daily ride trend</p>
-                            </div>
-                            <span class="linklike">Forecast ready</span>
-                        </div>
-                        <canvas id="analyticsTrendChart" height="280"></canvas>
-                    </article>
-
-                    <article class="panel analytics-weekday-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Weekday profile</h3>
-                                <p>Rides by day of week</p>
+                                <h3>Ride History</h3>
+                                <p>Your past rides</p>
                             </div>
                         </div>
-                        <div id="weekdayProfile" class="profile-bars"></div>
-                    </article>
-
-                    <article class="panel analytics-duration-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Duration profile</h3>
-                                <p>Average trip duration by hour</p>
-                            </div>
-                        </div>
-                        <canvas id="durationProfileChart" height="260"></canvas>
-                    </article>
-
-                    <article class="panel analytics-insights-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Analytics insights</h3>
-                                <p>Signals from current range</p>
-                            </div>
-                        </div>
-                        <div id="analyticsInsights" class="insight-list"></div>
+                        <div id="myRidesList" class="rides-table">Loading...</div>
                     </article>
                 </section>
             </div>
 
-            <div class="page-view" id="reportsView" data-view="reports">
-                <section class="page-title">
-                    <div>
-                        <p class="page-kicker">Exports and reporting</p>
-                        <h2>Reports</h2>
-                    </div>
-                    <div class="page-actions">
-                        <span class="status-chip">PDF / CSV ready</span>
-                        <span class="status-chip muted">Operational reports</span>
-                    </div>
-                </section>
-
-                <section class="rides-kpi-grid" id="reportsKpiGrid" aria-label="Report statistics"></section>
-
-                <section class="reports-layout">
-                    <article class="panel report-builder-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Report builder</h3>
-                                <p>Generate operational snapshots</p>
-                            </div>
-                            <span class="linklike">New template</span>
-                        </div>
-                        <div id="reportCards" class="report-card-grid"></div>
-                    </article>
-
-                    <article class="panel report-schedule-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Schedule</h3>
-                                <p>Automated report cadence</p>
-                            </div>
-                        </div>
-                        <div id="reportSchedule" class="insight-list"></div>
-                    </article>
-
-                    <article class="panel report-summary-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Data summary</h3>
-                                <p>Current report range</p>
-                            </div>
-                        </div>
-                        <div id="reportSummary" class="profile-bars"></div>
-                    </article>
-
-                    <article class="panel reports-table-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Recent reports</h3>
-                                <p>Generated files</p>
-                            </div>
-                            <span class="linklike">Download all</span>
-                        </div>
-                        <div id="recentReports" class="rides-table"></div>
-                    </article>
-                </section>
-            </div>
-
-            <div class="page-view" id="settingsView" data-view="settings">
-                <section class="page-title">
-                    <div>
-                        <p class="page-kicker">Dashboard preferences</p>
-                        <h2>Settings</h2>
-                    </div>
-                    <div class="page-actions">
-                        <span class="status-chip">Local preferences</span>
-                        <button class="status-chip action-chip muted" id="savedInBrowserButton" type="button">Saved in browser</button>
-                        <button class="status-chip action-chip" id="resetSettingsButton" type="button">Reset</button>
-                    </div>
-                </section>
-
-                <section class="settings-layout">
-                    <article class="panel settings-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Appearance</h3>
-                                <p>Display density and chart mode</p>
-                            </div>
-                        </div>
-                        <div class="settings-list">
-                            <label class="setting-row">
-                                <span>
-                                    <strong>Compact panels</strong>
-                                    <small>Reduce vertical spacing on dashboard cards.</small>
-                                </span>
-                                <input id="compactSetting" type="checkbox">
-                            </label>
-                            <label class="setting-row">
-                                <span>
-                                    <strong>Compare by default</strong>
-                                    <small>Show previous-period line when the page loads.</small>
-                                </span>
-                                <input id="compareSetting" type="checkbox">
-                            </label>
-                            <label class="setting-row">
-                                <span>
-                                    <strong>Trend chart default</strong>
-                                    <small>Use smoothed trend line for total rides.</small>
-                                </span>
-                                <input id="trendSetting" type="checkbox">
-                            </label>
-                        </div>
-                    </article>
-
-                    <article class="panel settings-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Data source</h3>
-                                <p>API connection and fallback behavior</p>
-                            </div>
-                            <span class="linklike" id="settingsApiState">Checking</span>
-                        </div>
-                        <div id="settingsDataSource" class="settings-list"></div>
-                    </article>
-
-                    <article class="panel settings-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Exports</h3>
-                                <p>Report output preferences</p>
-                            </div>
-                        </div>
-                        <div class="settings-list">
-                            <label class="setting-row">
-                                <span>
-                                    <strong>Preferred format</strong>
-                                    <small>Default export type for report actions.</small>
-                                </span>
-                                <select id="formatSetting">
-                                    <option value="pdf">PDF</option>
-                                    <option value="csv">CSV</option>
-                                    <option value="xlsx">XLSX</option>
-                                </select>
-                            </label>
-                            <label class="setting-row">
-                                <span>
-                                    <strong>Include demo fallback</strong>
-                                    <small>Keep dashboard populated when API is unavailable.</small>
-                                </span>
-                                <input id="demoSetting" type="checkbox" checked>
-                            </label>
-                        </div>
-                    </article>
-
-                    <article class="panel settings-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Notifications</h3>
-                                <p>Operational alerts</p>
-                            </div>
-                        </div>
-                        <div class="settings-list">
-                            <label class="setting-row">
-                                <span>
-                                    <strong>Peak demand alert</strong>
-                                    <small>Notify when hourly demand exceeds the normal pattern.</small>
-                                </span>
-                                <input id="peakAlertSetting" type="checkbox">
-                            </label>
-                            <label class="setting-row">
-                                <span>
-                                    <strong>Station imbalance alert</strong>
-                                    <small>Highlight stations that need operational attention.</small>
-                                </span>
-                                <input id="stationAlertSetting" type="checkbox">
-                            </label>
-                        </div>
-                    </article>
-
-                    <article class="panel settings-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>System info</h3>
-                                <p>Current dashboard session</p>
-                            </div>
-                        </div>
-                        <div id="settingsSystemInfo" class="settings-list"></div>
-                    </article>
-                </section>
-            </div>
         </main>
     </div>
 
-    <script th:src="@{/keycloak-auth.js}" src="keycloak-auth.js"></script>
-    <script th:src="@{/app.js}" src="app.js"></script>
+    <dialog id="addRideDialog" style="padding: 2rem; border: none; border-radius: 8px; background: #1a1a1a; color: white; width: 300px;">
+    <form id="addRideForm">
+        <h3 style="margin-top: 0;">Add New Ride</h3>
+        <div style="display:flex; flex-direction:column; gap:0.5rem;">
+            <input type="text" id="rideExtId" placeholder="External ID" required style="padding:0.5rem;">
+            <select id="rideBikeType" style="padding:0.5rem;"><option value="CLASSIC_BIKE">Classic</option><option value="ELECTRIC_BIKE">Electric</option></select>
+            <label style="font-size:0.8rem;">Start Time:</label>
+            <input type="datetime-local" id="rideStart" required style="padding:0.5rem;">
+            <label style="font-size:0.8rem;">End Time:</label>
+            <input type="datetime-local" id="rideEnd" required style="padding:0.5rem;">
+            <input type="number" id="rideStartStation" placeholder="Start Station ID (e.g. 1)" required style="padding:0.5rem;">
+            <input type="number" id="rideEndStation" placeholder="End Station ID (e.g. 2)" required style="padding:0.5rem;">
+        </div>
+        <div style="margin-top:1.5rem; display:flex; justify-content:space-between;">
+            <button type="button" class="action-btn" onclick="submitAddRideForm()">Save</button>
+            <button type="button" class="action-btn" onclick="document.getElementById('addRideDialog').close()" style="background:#555;">Cancel</button>
+        </div>
+    </form>
+</dialog>
+
+    <script th:src="@{/keycloak-auth.js(v=1779645992)}" src="keycloak-auth.js?v=1779643285"></script>
+    <script th:src="@{/app.js(v=1779645992)}" src="app.js?v=1779643285"></script>
     <script>
         document.addEventListener("DOMContentLoaded", async () => {
             const overlay = document.getElementById("auth-overlay");
@@ -738,13 +535,16 @@
             if (topbar) {
                 const logoutBtn = document.createElement("button");
                 logoutBtn.className = "icon-button";
-                logoutBtn.title = "Odhlásit se";
-                logoutBtn.setAttribute("aria-label", "Odhlásit se");
+                logoutBtn.title = "Log out";
+                logoutBtn.setAttribute("aria-label", "Log out");
                 logoutBtn.textContent = "⏻";
                 logoutBtn.addEventListener("click", () => keycloak.logout());
                 topbar.appendChild(logoutBtn);
             }
         });
     </script>
+
+
+
 </body>
 </html>

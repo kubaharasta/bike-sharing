@@ -9,9 +9,7 @@ import cz.mendelu.bikesharing.enums.UserType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.Date;
 import java.util.HashSet;
@@ -63,12 +61,18 @@ public class Ride {
 
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     private BikeUser user;
 
     @OneToMany(mappedBy = "ride", cascade = CascadeType.ALL)
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     private Set<Defect> defects = new HashSet<>();
 
     @OneToOne(mappedBy = "ride", cascade = CascadeType.ALL)
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     private Evaluation evaluation = null;
 
 }

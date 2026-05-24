@@ -3,7 +3,7 @@ package cz.mendelu.bikesharing.domain.defect;
 import cz.mendelu.bikesharing.domain.ride.Ride;
 import cz.mendelu.bikesharing.domain.ride.RideService;
 import cz.mendelu.bikesharing.utils.exceptions.NotFoundException;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,10 +13,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class DefectRequest {
 
-    @NotEmpty
+    @NotNull
     private Long rideId;
 
-    @NotEmpty
+    @NotNull
     private String description;
 
     public void toDefect(Defect defect, RideService rideService) {
