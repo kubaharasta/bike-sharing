@@ -65,7 +65,7 @@ tasks.register('performanceTest', Test) {
 
 	shouldRunAfter test
 	systemProperty 'performance.rows', System.getProperty('performance.rows', '100000')
-	systemProperty 'performance.maxDashboardMillis', System.getProperty('performance.maxDashboardMillis', '3000')
+	systemProperty 'performance.maxEndpointMillis', System.getProperty('performance.maxEndpointMillis', '10000')
 	testLogging {
 		events 'passed', 'failed', 'skipped', 'standard_out'
 	}

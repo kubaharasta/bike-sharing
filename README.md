@@ -55,11 +55,31 @@ docker-compose --profile prod up -d --build
 
 ## Testování
 
-Před spuštěním testů je potřeba vytvořit databázi `test` v PostgreSQL (Docker musí běžet):
+Před spuštěním testů se ujistěte, že jste v kořenové složce projektu:
+
+```bash
+cd ea_ls2025-2026_xharasta
+```
+
+Na Windows například:
+
+```powershell
+cd C:\Users\lazek\Desktop\EAprojekt\ea_ls2025-2026_xharasta
+```
+
+Nejdříve spusťte Docker infrastrukturu:
+
+```bash
+docker-compose up -d
+```
+
+Testy používají databázi `test`. Pokud ještě neexistuje, vytvořte ji v PostgreSQL kontejneru:
 
 ```bash
 docker exec -it bike_sharing psql -U postgres -d template1 -c "CREATE DATABASE test;"
 ```
+
+> Pokud databáze už existuje, příkaz může zahlásit chybu `database "test" already exists`. V takovém případě pokračujte dál.
 
 Spuštění testů:
 
@@ -73,7 +93,18 @@ Na Windows v PowerShellu:
 .\gradlew.bat test
 ```
 
-Performance test statistik se spouští samostatně, aby nezpomaloval běžné testy:
+Úspěšný běh končí výpisem `BUILD SUCCESSFUL`.
+
+### Performance testy
+
+Performance test GET endpointů se spouští samostatně, aby nezpomaloval běžné testy. Test pokrývá GET endpointy napříč doménami:
+
+- `defect`
+- `evaluation`
+- `ride`
+- `station`
+- `statistics`
+- `user`
 
 ```bash
 ./gradlew performanceTest
@@ -85,8 +116,16 @@ Na Windows v PowerShellu:
 .\gradlew.bat performanceTest
 ```
 
-Ve výchozím nastavení vygeneruje `100000` jízd za jeden měsíc a ověří, že dashboard statistiky doběhnou do `3000 ms`.
+Ve výchozím nastavení vygeneruje `100000` jízd za jeden měsíc, k nim testovací uživatele, defekty a hodnocení, a ověří, že každý měřený GET endpoint doběhne do `10000 ms`.
+V konzoli vypisuje časy jednotlivých endpointů ve formátu `Performance: GET ... took ... ms`.
+
 Pokud chcete test spustit znovu i ve chvíli, kdy Gradle hlásí `up-to-date`, použijte:
+
+```bash
+./gradlew performanceTest --rerun-tasks
+```
+
+Na Windows:
 
 ```powershell
 .\gradlew.bat performanceTest --rerun-tasks
@@ -95,13 +134,13 @@ Pokud chcete test spustit znovu i ve chvíli, kdy Gradle hlásí `up-to-date`, p
 Hodnoty lze upravit přes systémové properties, například:
 
 ```bash
-./gradlew performanceTest -Dperformance.rows=200000 -Dperformance.maxDashboardMillis=5000
+./gradlew performanceTest -Dperformance.rows=200000 -Dperformance.relatedRows=2000 -Dperformance.maxEndpointMillis=5000
 ```
 
 Na Windows:
 
 ```powershell
-.\gradlew.bat performanceTest -Dperformance.rows=200000 -Dperformance.maxDashboardMillis=5000
+.\gradlew.bat performanceTest -Dperformance.rows=200000 -Dperformance.relatedRows=2000 -Dperformance.maxEndpointMillis=5000
 ```
 
 ---
